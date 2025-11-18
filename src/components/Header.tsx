@@ -35,6 +35,15 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+  DialogClose,
+} from '@/components/ui/dialog';
 import { user } from '@/lib/data';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -50,6 +59,7 @@ export function Header() {
   const [isSearchOpen, setSearchOpen] = useState(false);
   const [isBackAlertOpen, setBackAlertOpen] = useState(false);
   const [isForwardAlertOpen, setForwardAlertOpen] = useState(false);
+  const [isAllNotificationsOpen, setAllNotificationsOpen] = useState(false);
   const router = useRouter();
 
   return (
@@ -114,7 +124,7 @@ export function Header() {
                   </div>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem className="justify-center text-sm text-muted-foreground">
+                <DropdownMenuItem className="justify-center text-sm text-muted-foreground" onSelect={() => setAllNotificationsOpen(true)}>
                   Xem tất cả
                 </DropdownMenuItem>
               </DropdownMenuContent>
@@ -197,6 +207,36 @@ export function Header() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <Dialog open={isAllNotificationsOpen} onOpenChange={setAllNotificationsOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Tất cả thông báo</DialogTitle>
+            <DialogDescription>
+              Đây là danh sách tất cả các thông báo của bạn.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="py-4 space-y-4">
+            <div className="flex flex-col p-2 border-b">
+              <p className="font-medium">Playlist mới dành cho bạn</p>
+              <p className="text-sm text-muted-foreground">"Indie Chill" đã được tạo dựa trên sở thích của bạn.</p>
+            </div>
+            <div className="flex flex-col p-2 border-b">
+              <p className="font-medium">Phát hành mới từ Nova</p>
+              <p className="text-sm text-muted-foreground">Album "Điện Tử" hiện đã có mặt.</p>
+            </div>
+             <div className="flex flex-col p-2 border-b">
+              <p className="font-medium">Chào mừng đến với HarmonyHub!</p>
+              <p className="text-sm text-muted-foreground">Khám phá các tính năng và bắt đầu nghe nhạc.</p>
+            </div>
+          </div>
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button type="button">Đóng</Button>
+            </DialogClose>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }
