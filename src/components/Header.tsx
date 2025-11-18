@@ -4,7 +4,6 @@ import { useState } from 'react';
 import {
   ChevronLeft,
   ChevronRight,
-  Search,
   Bell,
   User as UserIcon,
   LogOut,
@@ -14,7 +13,6 @@ import {
 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -49,13 +47,11 @@ import { useRouter } from 'next/navigation';
 import { useSidebar } from './ui/sidebar';
 import { UserProfile } from './UserProfile';
 import { AppSettings } from './AppSettings';
-import { SearchDialog } from './SearchDialog';
 
 export function Header() {
   const { toggleSidebar } = useSidebar();
   const [isProfileOpen, setProfileOpen] = useState(false);
   const [isSettingsOpen, setSettingsOpen] = useState(false);
-  const [isSearchOpen, setSearchOpen] = useState(false);
   const [isBackAlertOpen, setBackAlertOpen] = useState(false);
   const [isForwardAlertOpen, setForwardAlertOpen] = useState(false);
   const [isAllNotificationsOpen, setAllNotificationsOpen] = useState(false);
@@ -84,20 +80,6 @@ export function Header() {
         </div>
 
         <div className="flex-1">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground sm:hidden" onClick={() => setSearchOpen(true)} />
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground hidden sm:block" />
-            <Input
-              placeholder="Tìm kiếm..."
-              className="h-9 w-full rounded-full bg-secondary pl-10 sm:w-64 md:w-80 lg:w-96 hidden sm:block"
-            />
-             <Input
-              placeholder="Tìm kiếm..."
-              className="h-9 w-full rounded-full bg-secondary pl-10 sm:hidden"
-              onFocus={() => setSearchOpen(true)}
-              readOnly
-            />
-          </div>
         </div>
 
         <div className="flex items-center justify-end gap-1 sm:gap-2">
@@ -177,7 +159,6 @@ export function Header() {
       </header>
       <UserProfile open={isProfileOpen} onOpenChange={setProfileOpen} />
       <AppSettings open={isSettingsOpen} onOpenChange={setSettingsOpen} />
-      <SearchDialog open={isSearchOpen} onOpenChange={setSearchOpen} />
 
       <AlertDialog open={isBackAlertOpen} onOpenChange={setBackAlertOpen}>
         <AlertDialogContent>

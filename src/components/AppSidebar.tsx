@@ -15,9 +15,8 @@ import {
   SidebarSeparator,
 } from '@/components/ui/sidebar';
 import { playlists, songs } from '@/lib/data';
-import { Home, Search, Library, Plus, Music2 } from 'lucide-react';
+import { Home, Library, Plus, Music2 } from 'lucide-react';
 import Link from 'next/link';
-import { SearchDialog } from './SearchDialog';
 import { LibraryDialog } from './LibraryDialog';
 import {
   Dialog,
@@ -36,7 +35,6 @@ import { useToast } from '@/hooks/use-toast';
 import { SongList } from './SongList';
 
 export function AppSidebar() {
-  const [isSearchOpen, setSearchOpen] = useState(false);
   const [isLibraryOpen, setLibraryOpen] = useState(false);
   const [isCreatePlaylistOpen, setCreatePlaylistOpen] = useState(false);
   const [isLikedSongsOpen, setLikedSongsOpen] = useState(false);
@@ -74,12 +72,6 @@ export function AppSidebar() {
                   <Home />
                   <span>Trang chủ</span>
                 </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton tooltip="Tìm kiếm" onClick={() => setSearchOpen(true)}>
-                <Search />
-                <span>Tìm kiếm</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
@@ -127,7 +119,6 @@ export function AppSidebar() {
           </SidebarMenu>
         </SidebarFooter>
       </Sidebar>
-      <SearchDialog open={isSearchOpen} onOpenChange={setSearchOpen} />
       <LibraryDialog open={isLibraryOpen} onOpenChange={setLibraryOpen} />
 
       <Dialog open={isCreatePlaylistOpen} onOpenChange={setCreatePlaylistOpen}>
