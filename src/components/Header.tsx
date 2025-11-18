@@ -9,6 +9,8 @@ import {
   User as UserIcon,
   LogOut,
   Settings,
+  Upload,
+  Crown,
 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -20,6 +22,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  DropdownMenuGroup,
 } from '@/components/ui/dropdown-menu';
 import {
   AlertDialog,
@@ -77,18 +80,32 @@ export function Header() {
             <span className="sr-only">Tiến</span>
           </Button>
         </div>
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input
-            placeholder="Tìm kiếm bài hát, nghệ sĩ, hoặc danh sách phát..."
-            className="h-9 w-full rounded-full bg-secondary pl-10"
-          />
+        <div className="flex-1 md:grow-0">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Tìm kiếm..."
+              className="h-9 w-full rounded-full bg-secondary pl-10 md:w-64 lg:w-96"
+            />
+          </div>
         </div>
-        <div className="flex items-center gap-4">
+        <div className="flex flex-1 items-center justify-end gap-2">
+          <Button variant="ghost" size="sm" className="hidden md:inline-flex">
+            Try Next Pro
+          </Button>
+          <Button variant="ghost" size="sm" className="hidden md:inline-flex">
+            For Artists
+          </Button>
+          <Button variant="ghost" size="sm" className="hidden md:inline-flex">
+             <Upload className="mr-2 h-4 w-4" />
+            Upload
+          </Button>
+
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon">
+              <Button variant="ghost" size="icon" className='relative'>
                 <Bell className="h-5 w-5" />
+                <span className="absolute top-2 right-2.5 block h-2 w-2 rounded-full bg-primary" />
                 <span className="sr-only">Thông báo</span>
               </Button>
             </DropdownMenuTrigger>
@@ -113,27 +130,40 @@ export function Header() {
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
+
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="rounded-full">
+              <Button variant="ghost" className="relative h-8 w-8 rounded-full">
                 <Avatar className="h-8 w-8">
                   <AvatarImage src={user.avatarUrl} alt={user.displayName} data-ai-hint="person portrait" />
                   <AvatarFallback>{user.displayName.charAt(0)}</AvatarFallback>
                 </Avatar>
-                <span className="sr-only">Menu người dùng</span>
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuLabel>Tài khoản của tôi</DropdownMenuLabel>
+            <DropdownMenuContent className="w-56" align="end" forceMount>
+              <DropdownMenuLabel className="font-normal">
+                <div className="flex flex-col space-y-1">
+                  <p className="text-sm font-medium leading-none">{user.displayName}</p>
+                  <p className="text-xs leading-none text-muted-foreground">
+                    {user.email}
+                  </p>
+                </div>
+              </DropdownMenuLabel>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onSelect={() => setProfileOpen(true)}>
-                <UserIcon className="mr-2 h-4 w-4" />
-                <span>Hồ sơ</span>
-              </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => setSettingsOpen(true)}>
-                <Settings className="mr-2 h-4 w-4" />
-                <span>Cài đặt</span>
-              </DropdownMenuItem>
+              <DropdownMenuGroup>
+                <DropdownMenuItem onSelect={() => setProfileOpen(true)}>
+                  <UserIcon className="mr-2 h-4 w-4" />
+                  <span>Hồ sơ</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem>
+                  <Crown className="mr-2 h-4 w-4" />
+                  <span>Nâng cấp Pro</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => setSettingsOpen(true)}>
+                  <Settings className="mr-2 h-4 w-4" />
+                  <span>Cài đặt</span>
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
               <DropdownMenuSeparator />
               <DropdownMenuItem asChild>
                 <Link href="/">

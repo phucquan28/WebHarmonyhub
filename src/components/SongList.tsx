@@ -1,6 +1,6 @@
 'use client';
 
-import { Clock, Music2, Play } from 'lucide-react';
+import { Clock, Music2, Play, Headphones } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import type { Song } from '@/lib/types';
 import { usePlayer } from '@/context/PlayerContext';
@@ -19,6 +19,16 @@ export function SongList({ songs }: SongListProps) {
     const remainingSeconds = seconds % 60;
     return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
   };
+  
+  const formatPlays = (plays: number) => {
+    if (plays >= 1000000) {
+      return `${(plays / 1000000).toFixed(1)}M`;
+    }
+    if (plays >= 1000) {
+      return `${(plays / 1000).toFixed(1)}K`;
+    }
+    return plays;
+  };
 
   return (
     <Table>
@@ -27,6 +37,7 @@ export function SongList({ songs }: SongListProps) {
           <TableHead className="w-12">#</TableHead>
           <TableHead>Tiêu đề</TableHead>
           <TableHead className="hidden md:table-cell">Album</TableHead>
+          <TableHead className="hidden sm:table-cell">Lượt nghe</TableHead>
           <TableHead className="text-right">
             <Clock className="inline-block h-4 w-4" />
           </TableHead>
@@ -76,6 +87,12 @@ export function SongList({ songs }: SongListProps) {
                 </div>
               </TableCell>
               <TableCell className="hidden md:table-cell text-muted-foreground">{song.album}</TableCell>
+              <TableCell className="hidden sm:table-cell text-muted-foreground">
+                <div className="flex items-center gap-1">
+                  <Headphones className="h-4 w-4" />
+                  {formatPlays(song.plays)}
+                </div>
+              </TableCell>
               <TableCell className="text-right text-muted-foreground">{formatDuration(song.duration)}</TableCell>
             </TableRow>
           );
