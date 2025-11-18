@@ -21,8 +21,19 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { user } from '@/lib/data';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useSidebar } from './ui/sidebar';
 import { UserProfile } from './UserProfile';
 import { AppSettings } from './AppSettings';
@@ -31,6 +42,8 @@ export function Header() {
   const { toggleSidebar } = useSidebar();
   const [isProfileOpen, setProfileOpen] = useState(false);
   const [isSettingsOpen, setSettingsOpen] = useState(false);
+  const [isHistoryAlertOpen, setHistoryAlertOpen] = useState(false);
+  const router = useRouter();
 
   return (
     <>
@@ -54,11 +67,11 @@ export function Header() {
             </svg>
             <span className="sr-only">Chuyển đổi thanh bên</span>
           </Button>
-          <Button variant="outline" size="icon" className="h-8 w-8">
+          <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => setHistoryAlertOpen(true)}>
             <ChevronLeft className="h-4 w-4" />
             <span className="sr-only">Quay lại</span>
           </Button>
-          <Button variant="outline" size="icon" className="h-8 w-8">
+          <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => router.forward()}>
             <ChevronRight className="h-4 w-4" />
             <span className="sr-only">Tiến</span>
           </Button>
@@ -133,6 +146,21 @@ export function Header() {
       </header>
       <UserProfile open={isProfileOpen} onOpenChange={setProfileOpen} />
       <AppSettings open={isSettingsOpen} onOpenChange={setSettingsOpen} />
+
+      <AlertDialog open={isHistoryAlertOpen} onOpenChange={setHistoryAlertOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Xác nhận điều hướng</AlertDialogTitle>
+            <AlertDialogDescription>
+              Bạn có chắc chắn muốn quay lại trang trước không?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Hủy</AlertDialogCancel>
+            <AlertDialogAction onClick={() => router.back()}>Tiếp tục</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 }
