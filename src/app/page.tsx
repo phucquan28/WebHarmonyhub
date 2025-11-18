@@ -33,7 +33,7 @@ export default function LoginPage() {
               </div>
               <Input id="password" type="password" required />
             </div>
-            <Button asChild type="submit" className="w-full">
+            <Button asChild type="submit" className="w-full" variant="draw-border">
               <Link href="/dashboard">Đăng nhập</Link>
             </Button>
             <Button variant="outline" className="w-full">

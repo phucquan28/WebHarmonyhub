@@ -51,3 +51,31 @@
     -moz-osx-font-smoothing: grayscale;
   }
 }
+
+@layer components {
+  .btn-draw-border {
+    @apply relative overflow-hidden transition-colors duration-300;
+  }
+  .btn-draw-border::before,
+  .btn-draw-border::after {
+    content: '';
+    @apply absolute box-border transition-all duration-300 ease-in-out;
+    border: 2px solid transparent;
+  }
+  .btn-draw-border::before {
+    @apply -left-full top-0 h-full w-full;
+    border-right: 2px solid hsl(var(--primary));
+    border-left: 2px solid hsl(var(--primary));
+  }
+  .btn-draw-border::after {
+    @apply -top-full left-0 h-full w-full;
+    border-top: 2px solid hsl(var(--primary));
+    border-bottom: 2px solid hsl(var(--primary));
+  }
+  .btn-draw-border:hover::before {
+    @apply left-0;
+  }
+  .btn-draw-border:hover::after {
+    @apply top-0;
+  }
+}
