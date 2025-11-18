@@ -60,6 +60,7 @@ export function Header() {
   const { toggleSidebar } = useSidebar();
   const [isProfileOpen, setProfileOpen] = useState(false);
   const [isSettingsOpen, setSettingsOpen] = useState(false);
+  const [isLogoutAlertOpen, setLogoutAlertOpen] = useState(false);
   const [isAllNotificationsOpen, setAllNotificationsOpen] = useState(false);
   const [isUpgradeProOpen, setUpgradeProOpen] = useState(false);
   const [isPaymentOpen, setPaymentOpen] = useState(false);
@@ -181,11 +182,9 @@ export function Header() {
                 </DropdownMenuItem>
               </DropdownMenuGroup>
               <DropdownMenuSeparator />
-              <DropdownMenuItem asChild>
-                <Link href="/">
-                  <LogOut className="mr-2 h-4 w-4" />
-                  <span>Đăng xuất</span>
-                </Link>
+              <DropdownMenuItem onSelect={() => setLogoutAlertOpen(true)}>
+                <LogOut className="mr-2 h-4 w-4" />
+                <span>Đăng xuất</span>
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -313,6 +312,22 @@ export function Header() {
           </form>
         </DialogContent>
       </Dialog>
+      <AlertDialog open={isLogoutAlertOpen} onOpenChange={setLogoutAlertOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Bạn có chắc chắn muốn đăng xuất không?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Bạn sẽ được chuyển hướng đến trang đăng nhập.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Hủy</AlertDialogCancel>
+            <AlertDialogAction asChild>
+              <Link href="/">Đăng xuất</Link>
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 }
