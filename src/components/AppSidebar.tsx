@@ -14,7 +14,7 @@ import {
   SidebarFooter,
   SidebarSeparator,
 } from '@/components/ui/sidebar';
-import { playlists } from '@/lib/data';
+import { playlists, songs } from '@/lib/data';
 import { Home, Search, Library, Plus, Music2 } from 'lucide-react';
 import Link from 'next/link';
 import { SearchDialog } from './SearchDialog';
@@ -33,11 +33,13 @@ import { Input } from './ui/input';
 import { Label } from './ui/label';
 import { Textarea } from './ui/textarea';
 import { useToast } from '@/hooks/use-toast';
+import { SongList } from './SongList';
 
 export function AppSidebar() {
   const [isSearchOpen, setSearchOpen] = useState(false);
   const [isLibraryOpen, setLibraryOpen] = useState(false);
   const [isCreatePlaylistOpen, setCreatePlaylistOpen] = useState(false);
+  const [isLikedSongsOpen, setLikedSongsOpen] = useState(false);
   const { toast } = useToast();
 
   const handleCreatePlaylist = (event: React.FormEvent<HTMLFormElement>) => {
@@ -50,6 +52,8 @@ export function AppSidebar() {
     });
     setCreatePlaylistOpen(false);
   };
+  
+  const likedSongs = songs.slice(0, 5); // Placeholder for actual liked songs
 
   return (
     <>
@@ -115,7 +119,7 @@ export function AppSidebar() {
         <SidebarFooter>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton size="sm" tooltip="Bài hát đã thích">
+              <SidebarMenuButton size="sm" tooltip="Bài hát đã thích" onClick={() => setLikedSongsOpen(true)}>
                 <div className="h-5 w-5 rounded-sm bg-gradient-to-br from-indigo-500 to-purple-500" />
                 <span>Bài hát đã thích</span>
               </SidebarMenuButton>
@@ -163,6 +167,20 @@ export function AppSidebar() {
               <Button type="submit">Tạo danh sách phát</Button>
             </DialogFooter>
           </form>
+        </DialogContent>
+      </Dialog>
+      
+      <Dialog open={isLikedSongsOpen} onOpenChange={setLikedSongsOpen}>
+        <DialogContent className="max-w-3xl h-[80vh] flex flex-col">
+          <DialogHeader>
+            <DialogTitle>Bài hát đã thích</DialogTitle>
+            <DialogDescription>
+              Bộ sưu tập các bài hát bạn yêu thích.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex-1 overflow-auto -mx-6 px-6">
+            <SongList songs={likedSongs} />
+          </div>
         </DialogContent>
       </Dialog>
     </>
