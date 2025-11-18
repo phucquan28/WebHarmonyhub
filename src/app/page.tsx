@@ -25,6 +25,7 @@ import { Label } from '@/components/ui/label';
 
 export default function LoginPage() {
   const [isForgotPasswordOpen, setForgotPasswordOpen] = useState(false);
+  const [isSignUpOpen, setSignUpOpen] = useState(false);
 
   return (
     <>
@@ -76,9 +77,13 @@ export default function LoginPage() {
             </div>
             <div className="mt-4 text-center text-sm">
               Chưa có tài khoản?{' '}
-              <Link href="#" className="underline">
+              <Button
+                variant="link"
+                className="p-0 h-auto text-sm underline"
+                onClick={() => setSignUpOpen(true)}
+              >
                 Đăng ký
-              </Link>
+              </Button>
             </div>
           </CardContent>
         </Card>
@@ -112,6 +117,48 @@ export default function LoginPage() {
               </Button>
             </DialogClose>
             <Button type="submit">Gửi liên kết</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={isSignUpOpen} onOpenChange={setSignUpOpen}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle>Tạo tài khoản</DialogTitle>
+            <DialogDescription>
+              Điền thông tin dưới đây để tạo tài khoản mới.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-4 py-4">
+            <div className="grid gap-2">
+              <Label htmlFor="signup-name">Tên</Label>
+              <Input id="signup-name" placeholder="Tên của bạn" required />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="signup-email">Email</Label>
+              <Input
+                id="signup-email"
+                type="email"
+                placeholder="m@example.com"
+                required
+              />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="signup-password">Mật khẩu</Label>
+              <Input id="signup-password" type="password" required />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="signup-confirm-password">Xác nhận mật khẩu</Label>
+              <Input id="signup-confirm-password" type="password" required />
+            </div>
+          </div>
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button type="button" variant="secondary">
+                Hủy
+              </Button>
+            </DialogClose>
+            <Button type="submit">Đăng ký</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
