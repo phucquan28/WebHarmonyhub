@@ -90,11 +90,36 @@ export function Header() {
         </div>
 
         <div className="flex items-center justify-end gap-1 sm:gap-2">
-           <Button variant="ghost" size="icon" className="relative">
-              <Bell className="h-5 w-5" />
-              <span className="absolute top-2 right-2.5 block h-2 w-2 rounded-full bg-primary" />
-              <span className="sr-only">Thông báo</span>
-            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" className="relative">
+                  <Bell className="h-5 w-5" />
+                  <span className="absolute top-2 right-2.5 block h-2 w-2 rounded-full bg-primary" />
+                  <span className="sr-only">Thông báo</span>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-80">
+                <DropdownMenuLabel>Thông báo</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem>
+                  <div className="flex flex-col">
+                    <p className="font-medium">Playlist mới dành cho bạn</p>
+                    <p className="text-xs text-muted-foreground">"Indie Chill" đã được tạo dựa trên sở thích của bạn.</p>
+                  </div>
+                </DropdownMenuItem>
+                <DropdownMenuItem>
+                <div className="flex flex-col">
+                    <p className="font-medium">Phát hành mới từ Nova</p>
+                    <p className="text-xs text-muted-foreground">Album "Điện Tử" hiện đã có mặt.</p>
+                  </div>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem className="justify-center text-sm text-muted-foreground">
+                  Xem tất cả
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" className="relative h-8 w-8 rounded-full">
