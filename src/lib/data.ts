@@ -46,5 +46,10 @@ export const user: User = {
   createdAt: now
 };
 
-export const getPlaylistById = (id: string) => playlists.find(p => p.id === id);
-export const getSongsByIds = (ids: string[]) => songs.filter(s => ids.includes(s.id));
+export const getPlaylistById = (id: string): Playlist | undefined => {
+  return playlists.find(p => p.id === id);
+}
+
+export const getSongsByIds = (ids: string[]): Song[] => {
+  return songs.filter(s => ids.includes(s.id));
+}

@@ -5,16 +5,19 @@ import { getPlaylistById, getSongsByIds } from '@/lib/data';
 import { SongList } from '@/components/SongList';
 import { use } from 'react';
 
-// Using a promise-based data fetching approach to align with best practices and resolve param enumeration warnings.
+// Using a promise-based data fetching approach to align with best practices.
 async function getPlaylist(id: string) {
   const playlist = getPlaylistById(id);
   if (!playlist) {
-    return notFound();
+    // We call notFound() here to render the 404 page if a playlist isn't found.
+    notFound();
   }
   return playlist;
 }
 
 export default function PlaylistPage({ params }: { params: { id: string } }) {
+  // `use(promise)` is a React hook that unwraps the value of a promise.
+  // This is the new, recommended way to handle data fetching in Server Components.
   const playlist = use(getPlaylist(params.id));
 
   const playlistSongs = getSongsByIds(playlist.songs);
