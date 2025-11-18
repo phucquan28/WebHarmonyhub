@@ -59,6 +59,8 @@ export function Header() {
   const [isBackAlertOpen, setBackAlertOpen] = useState(false);
   const [isForwardAlertOpen, setForwardAlertOpen] = useState(false);
   const [isAllNotificationsOpen, setAllNotificationsOpen] = useState(false);
+  const [isUpgradeProOpen, setUpgradeProOpen] = useState(false);
+
   const router = useRouter();
 
   return (
@@ -153,7 +155,7 @@ export function Header() {
                   <UserIcon className="mr-2 h-4 w-4" />
                   <span>Hồ sơ</span>
                 </DropdownMenuItem>
-                <DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => setUpgradeProOpen(true)}>
                   <Crown className="mr-2 h-4 w-4" />
                   <span>Nâng cấp Pro</span>
                 </DropdownMenuItem>
@@ -234,6 +236,27 @@ export function Header() {
               <Button type="button">Đóng</Button>
             </DialogClose>
           </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={isUpgradeProOpen} onOpenChange={setUpgradeProOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Crown className="text-yellow-500" /> Nâng cấp lên HarmonyHub Pro
+            </DialogTitle>
+            <DialogDescription>
+              Mở khóa các tính năng độc quyền và hỗ trợ các nghệ sĩ bạn yêu thích.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="py-4 space-y-4">
+            <ul className="list-disc list-inside space-y-2">
+                <li>Nghe nhạc không quảng cáo</li>
+                <li>Tải nhạc về để nghe ngoại tuyến</li>
+                <li>Chất lượng âm thanh cao nhất</li>
+                <li>Truy cập sớm các bản phát hành mới</li>
+            </ul>
+            <Button className="w-full" size="lg">Nâng cấp ngay</Button>
+          </div>
         </DialogContent>
       </Dialog>
     </>
