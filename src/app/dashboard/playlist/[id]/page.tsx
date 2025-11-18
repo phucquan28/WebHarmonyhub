@@ -3,14 +3,19 @@ import { notFound } from 'next/navigation';
 import { Clock, ListMusic } from 'lucide-react';
 import { getPlaylistById, getSongsByIds } from '@/lib/data';
 import { SongList } from '@/components/SongList';
+import { use } from 'react';
+
+// Using a promise-based data fetching approach to align with best practices and resolve param enumeration warnings.
+async function getPlaylist(id: string) {
+  const playlist = getPlaylistById(id);
+  if (!playlist) {
+    return notFound();
+  }
+  return playlist;
+}
 
 export default function PlaylistPage({ params }: { params: { id: string } }) {
-  const { id } = params;
-  const playlist = getPlaylistById(id);
-
-  if (!playlist) {
-    notFound();
-  }
+  const playlist = use(getPlaylist(params.id));
 
   const playlistSongs = getSongsByIds(playlist.songs);
   const totalDuration = playlistSongs.reduce((acc, song) => acc + song.duration, 0);
