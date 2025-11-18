@@ -53,7 +53,7 @@ export function AppSidebar() {
     setCreatePlaylistOpen(false);
   };
   
-  const likedSongs = songs.slice(0, 5); // Placeholder for actual liked songs
+  const allSongs = songs;
 
   return (
     <>
@@ -175,11 +175,11 @@ export function AppSidebar() {
           <DialogHeader>
             <DialogTitle>Bài hát đã thích</DialogTitle>
             <DialogDescription>
-              Bộ sưu tập các bài hát bạn yêu thích.
+              Nhấp vào trái tim để thích hoặc bỏ thích một bài hát.
             </DialogDescription>
           </DialogHeader>
           <div className="flex-1 overflow-auto -mx-6 px-6">
-            <SongList songs={likedSongs} />
+            <SongList songs={allSongs} />
           </div>
         </DialogContent>
       </Dialog>

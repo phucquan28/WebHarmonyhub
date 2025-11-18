@@ -1,18 +1,33 @@
 'use client';
 
-import { Clock, Music2, Play, Headphones } from 'lucide-react';
+import { useState } from 'react';
+import { Clock, Music2, Play, Headphones, Heart } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import type { Song } from '@/lib/types';
 import { usePlayer } from '@/context/PlayerContext';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
+import { user } from '@/lib/data';
 
 type SongListProps = {
   songs: Song[];
 };
 
 export function SongList({ songs }: SongListProps) {
-  const { playSong, currentSong, isPlaying } = usePlayer();
+  const { playSong, currentSong } = usePlayer();
+  const [likedSongs, setLikedSongs] = useState(new Set(user.favorites));
+
+  const toggleLike = (songId: string, e: React.MouseEvent) => {
+    e.stopPropagation(); // Ngăn không cho sự kiện click lan ra TableRow và phát nhạc
+    const newLikedSongs = new Set(likedSongs);
+    if (newLikedSongs.has(songId)) {
+      newLikedSongs.delete(songId);
+    } else {
+      newLikedSongs.add(songId);
+    }
+    setLikedSongs(newLikedSongs);
+    // In a real app, you would also update the user's data on the backend here.
+  };
 
   const formatDuration = (seconds: number) => {
     const minutes = Math.floor(seconds / 60);
@@ -38,7 +53,7 @@ export function SongList({ songs }: SongListProps) {
           <TableHead>Tiêu đề</TableHead>
           <TableHead className="hidden md:table-cell">Album</TableHead>
           <TableHead className="hidden sm:table-cell">Lượt nghe</TableHead>
-          <TableHead className="text-right">
+          <TableHead className="text-right w-24">
             <Clock className="inline-block h-4 w-4" />
           </TableHead>
         </TableRow>
@@ -46,6 +61,7 @@ export function SongList({ songs }: SongListProps) {
       <TableBody>
         {songs.map((song, index) => {
           const isActive = currentSong?.id === song.id;
+          const isLiked = likedSongs.has(song.id);
           return (
             <TableRow
               key={song.id}
@@ -93,7 +109,18 @@ export function SongList({ songs }: SongListProps) {
                   {formatPlays(song.plays)}
                 </div>
               </TableCell>
-              <TableCell className="text-right text-muted-foreground">{formatDuration(song.duration)}</TableCell>
+              <TableCell className="text-right text-muted-foreground">
+                <div className="flex items-center justify-end gap-4">
+                  <Heart
+                    className={cn(
+                      'h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity hover:text-primary hover:fill-primary',
+                       isLiked && 'opacity-100 text-primary fill-primary'
+                    )}
+                    onClick={(e) => toggleLike(song.id, e)}
+                  />
+                  <span>{formatDuration(song.duration)}</span>
+                </div>
+              </TableCell>
             </TableRow>
           );
         })}
