@@ -51,6 +51,8 @@ import { AppSettings } from './AppSettings';
 import { Input } from './ui/input';
 import { SearchDialog } from './SearchDialog';
 import { useToast } from '@/hooks/use-toast';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from './ui/card';
+import { cn } from '@/lib/utils';
 
 export function Header() {
   const { toggleSidebar } = useSidebar();
@@ -65,10 +67,10 @@ export function Header() {
 
   const router = useRouter();
   
-  const handleUpgrade = () => {
+  const handleUpgrade = (planName: string) => {
     toast({
       title: 'Yêu cầu đang được xử lý',
-      description: 'Cảm ơn bạn đã nâng cấp lên HarmonyHub Pro!',
+      description: `Cảm ơn bạn đã nâng cấp lên gói ${planName} của HarmonyHub Pro!`,
     });
     setUpgradeProOpen(false);
   };
@@ -244,23 +246,50 @@ export function Header() {
         </DialogContent>
       </Dialog>
       <Dialog open={isUpgradeProOpen} onOpenChange={setUpgradeProOpen}>
-        <DialogContent>
+        <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
+            <DialogTitle className="flex items-center gap-2 font-headline text-2xl">
               <Crown className="text-yellow-500" /> Nâng cấp lên HarmonyHub Pro
             </DialogTitle>
             <DialogDescription>
               Mở khóa các tính năng độc quyền và hỗ trợ các nghệ sĩ bạn yêu thích.
             </DialogDescription>
           </DialogHeader>
-          <div className="py-4 space-y-4">
-            <ul className="list-disc list-inside space-y-2">
-                <li>Nghe nhạc không quảng cáo</li>
-                <li>Tải nhạc về để nghe ngoại tuyến</li>
-                <li>Chất lượng âm thanh cao nhất</li>
-                <li>Truy cập sớm các bản phát hành mới</li>
-            </ul>
-            <Button className="w-full" size="lg" onClick={handleUpgrade}>Nâng cấp ngay</Button>
+          <div className="py-4 grid grid-cols-1 md:grid-cols-2 gap-6">
+            <Card className="flex flex-col">
+              <CardHeader>
+                <CardTitle>Hàng tháng</CardTitle>
+                <CardDescription>Thanh toán hàng tháng, hủy bất cứ lúc nào.</CardDescription>
+              </CardHeader>
+              <CardContent className="flex-1">
+                <div className="text-4xl font-bold">59.000₫<span className="text-lg font-normal text-muted-foreground">/tháng</span></div>
+                <ul className="mt-4 list-disc list-inside space-y-2 text-sm">
+                    <li>Nghe nhạc không quảng cáo</li>
+                    <li>Tải nhạc về để nghe ngoại tuyến</li>
+                    <li>Chất lượng âm thanh cao nhất</li>
+                </ul>
+              </CardContent>
+              <CardFooter>
+                <Button className="w-full" onClick={() => handleUpgrade("Hàng tháng")}>Chọn gói tháng</Button>
+              </CardFooter>
+            </Card>
+            <Card className={cn("flex flex-col border-primary shadow-lg shadow-primary/20")}>
+              <CardHeader>
+                <CardTitle>Hàng năm</CardTitle>
+                <CardDescription>Tiết kiệm 20% với thanh toán hàng năm.</CardDescription>
+              </CardHeader>
+              <CardContent className="flex-1">
+                <div className="text-4xl font-bold">590.000₫<span className="text-lg font-normal text-muted-foreground">/năm</span></div>
+                <ul className="mt-4 list-disc list-inside space-y-2 text-sm">
+                    <li>Mọi thứ trong gói tháng</li>
+                    <li>Truy cập sớm các bản phát hành mới</li>
+                    <li>Huy hiệu Pro độc quyền</li>
+                </ul>
+              </CardContent>
+              <CardFooter>
+                <Button variant="draw-border" className="w-full" onClick={() => handleUpgrade("Hàng năm")}>Chọn gói năm</Button>
+              </CardFooter>
+            </Card>
           </div>
         </DialogContent>
       </Dialog>
