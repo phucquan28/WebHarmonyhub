@@ -6,12 +6,25 @@ import { Play } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import type { Playlist } from '@/lib/types';
+import { usePlayer } from '@/context/PlayerContext';
+import { getSongsByIds } from '@/lib/data';
 
 type PlaylistCardProps = {
   playlist: Playlist;
 };
 
 export function PlaylistCard({ playlist }: PlaylistCardProps) {
+  const { playSong } = usePlayer();
+
+  const handlePlayPlaylist = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const playlistSongs = getSongsByIds(playlist.songs);
+    if (playlistSongs.length > 0) {
+      playSong(playlistSongs[0], playlistSongs);
+    }
+  };
+
   return (
     <Link href={`/dashboard/playlist/${playlist.id}`} className="group block">
       <Card className="overflow-hidden transition-all duration-300 hover:bg-secondary hover:shadow-md">
@@ -29,6 +42,7 @@ export function PlaylistCard({ playlist }: PlaylistCardProps) {
               size="icon"
               className="absolute bottom-2 right-2 h-10 w-10 rounded-full bg-primary shadow-lg opacity-0 transition-all duration-300 group-hover:opacity-100 group-hover:bottom-4"
               aria-label={`Phát ${playlist.name}`}
+              onClick={handlePlayPlaylist}
             >
               <Play className="h-5 w-5 fill-primary-foreground text-primary-foreground" />
             </Button>
