@@ -19,10 +19,37 @@ import { Home, Search, Library, Plus, Music2 } from 'lucide-react';
 import Link from 'next/link';
 import { SearchDialog } from './SearchDialog';
 import { LibraryDialog } from './LibraryDialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+  DialogClose,
+} from '@/components/ui/dialog';
+import { Button } from './ui/button';
+import { Input } from './ui/input';
+import { Label } from './ui/label';
+import { Textarea } from './ui/textarea';
+import { useToast } from '@/hooks/use-toast';
 
 export function AppSidebar() {
   const [isSearchOpen, setSearchOpen] = useState(false);
   const [isLibraryOpen, setLibraryOpen] = useState(false);
+  const [isCreatePlaylistOpen, setCreatePlaylistOpen] = useState(false);
+  const { toast } = useToast();
+
+  const handleCreatePlaylist = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const playlistName = formData.get('playlistName');
+    toast({
+      title: 'Đã tạo danh sách phát',
+      description: `Danh sách phát "${playlistName}" đã được tạo thành công.`,
+    });
+    setCreatePlaylistOpen(false);
+  };
 
   return (
     <>
@@ -62,7 +89,11 @@ export function AppSidebar() {
           <SidebarGroup className="p-0">
             <SidebarGroupLabel className="flex items-center justify-between">
               Danh sách phát
-              <button className="text-muted-foreground hover:text-foreground">
+              <button
+                className="text-muted-foreground hover:text-foreground"
+                onClick={() => setCreatePlaylistOpen(true)}
+                aria-label="Tạo danh sách phát mới"
+              >
                 <Plus className="h-4 w-4" />
               </button>
             </SidebarGroupLabel>
@@ -94,6 +125,46 @@ export function AppSidebar() {
       </Sidebar>
       <SearchDialog open={isSearchOpen} onOpenChange={setSearchOpen} />
       <LibraryDialog open={isLibraryOpen} onOpenChange={setLibraryOpen} />
+
+      <Dialog open={isCreatePlaylistOpen} onOpenChange={setCreatePlaylistOpen}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle>Tạo danh sách phát mới</DialogTitle>
+            <DialogDescription>
+              Đặt tên và mô tả cho danh sách phát của bạn.
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleCreatePlaylist}>
+            <div className="grid gap-4 py-4">
+              <div className="grid gap-2">
+                <Label htmlFor="playlistName">Tên</Label>
+                <Input
+                  id="playlistName"
+                  name="playlistName"
+                  placeholder="Danh sách phát tuyệt vời của tôi"
+                  required
+                />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="playlistDescription">Mô tả</Label>
+                <Textarea
+                  id="playlistDescription"
+                  name="playlistDescription"
+                  placeholder="Mô tả ngắn gọn về danh sách phát này..."
+                />
+              </div>
+            </div>
+            <DialogFooter>
+              <DialogClose asChild>
+                <Button type="button" variant="secondary">
+                  Hủy
+                </Button>
+              </DialogClose>
+              <Button type="submit">Tạo danh sách phát</Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }
