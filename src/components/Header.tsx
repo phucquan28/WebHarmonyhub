@@ -45,28 +45,28 @@ export function Header() {
             <rect width="18" height="18" x="3" y="3" rx="2" />
             <path d="M9 3v18" />
           </svg>
-          <span className="sr-only">Toggle sidebar</span>
+          <span className="sr-only">Chuyển đổi thanh bên</span>
         </Button>
         <Button variant="outline" size="icon" className="h-8 w-8">
           <ChevronLeft className="h-4 w-4" />
-          <span className="sr-only">Back</span>
+          <span className="sr-only">Quay lại</span>
         </Button>
         <Button variant="outline" size="icon" className="h-8 w-8">
           <ChevronRight className="h-4 w-4" />
-          <span className="sr-only">Forward</span>
+          <span className="sr-only">Tiến</span>
         </Button>
       </div>
       <div className="relative flex-1">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
         <Input
-          placeholder="Search for songs, artists, or playlists..."
+          placeholder="Tìm kiếm bài hát, nghệ sĩ, hoặc danh sách phát..."
           className="h-9 w-full rounded-full bg-secondary pl-10"
         />
       </div>
       <div className="flex items-center gap-4">
         <Button variant="ghost" size="icon">
           <Bell className="h-5 w-5" />
-          <span className="sr-only">Notifications</span>
+          <span className="sr-only">Thông báo</span>
         </Button>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -75,25 +75,25 @@ export function Header() {
                 <AvatarImage src={user.avatarUrl} alt={user.displayName} data-ai-hint="person portrait" />
                 <AvatarFallback>{user.displayName.charAt(0)}</AvatarFallback>
               </Avatar>
-              <span className="sr-only">User menu</span>
+              <span className="sr-only">Menu người dùng</span>
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuLabel>My Account</DropdownMenuLabel>
+            <DropdownMenuLabel>Tài khoản của tôi</DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuItem>
               <UserIcon className="mr-2 h-4 w-4" />
-              <span>Profile</span>
+              <span>Hồ sơ</span>
             </DropdownMenuItem>
             <DropdownMenuItem>
               <Settings className="mr-2 h-4 w-4" />
-              <span>Settings</span>
+              <span>Cài đặt</span>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild>
               <Link href="/">
                 <LogOut className="mr-2 h-4 w-4" />
-                <span>Log out</span>
+                <span>Đăng xuất</span>
               </Link>
             </DropdownMenuItem>
           </DropdownMenuContent>

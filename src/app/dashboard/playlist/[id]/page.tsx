@@ -35,7 +35,7 @@ export default function PlaylistPage({ params }: { params: { id: string } }) {
             data-ai-hint="album cover"
           />
           <div>
-            <p className="text-sm font-bold">Playlist</p>
+            <p className="text-sm font-bold">Danh sách phát</p>
             <h1 className="font-headline text-4xl md:text-6xl lg:text-7xl font-extrabold break-words">
               {playlist.name}
             </h1>
@@ -43,11 +43,11 @@ export default function PlaylistPage({ params }: { params: { id: string } }) {
             <div className="mt-2 flex items-center gap-4 text-sm text-muted-foreground">
               <div className="flex items-center gap-1">
                 <ListMusic className="h-4 w-4" />
-                <span>{playlist.songs.length} songs,</span>
+                <span>{playlist.songs.length} bài hát,</span>
               </div>
               <div className="flex items-center gap-1">
                 <Clock className="h-4 w-4" />
-                <span>about {totalMinutes} min</span>
+                <span>khoảng {totalMinutes} phút</span>
               </div>
             </div>
           </div>

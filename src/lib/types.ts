@@ -4,7 +4,7 @@ export type Song = {
   artist: string;
   album: string;
   genre: string;
-  duration: number; // in seconds
+  duration: number; // tính bằng giây
   coverUrl: string;
   audioUrl: string;
   plays: number;
@@ -27,7 +27,7 @@ export type Playlist = {
   description: string;
   ownerId: string;
   coverUrl: string;
-  songs: string[]; // array of songIds
+  songs: string[]; // mảng các songId
   color?: string;
   createdAt: string;
 };

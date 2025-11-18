@@ -15,8 +15,8 @@ export default function LoginPage() {
       </div>
       <Card className="w-full max-w-sm bg-card/60 backdrop-blur-xl border-white/10">
         <CardHeader>
-          <CardTitle className="font-headline text-2xl">Login</CardTitle>
-          <CardDescription>Enter your email below to login to your account</CardDescription>
+          <CardTitle className="font-headline text-2xl">Đăng nhập</CardTitle>
+          <CardDescription>Nhập email của bạn dưới đây để đăng nhập vào tài khoản của bạn</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="grid gap-4">
@@ -26,24 +26,24 @@ export default function LoginPage() {
             </div>
             <div className="grid gap-2">
               <div className="flex items-center">
-                <Label htmlFor="password">Password</Label>
+                <Label htmlFor="password">Mật khẩu</Label>
                 <Link href="#" className="ml-auto inline-block text-sm underline">
-                  Forgot your password?
+                  Quên mật khẩu?
                 </Link>
               </div>
               <Input id="password" type="password" required />
             </div>
             <Button asChild type="submit" className="w-full">
-              <Link href="/dashboard">Login</Link>
+              <Link href="/dashboard">Đăng nhập</Link>
             </Button>
             <Button variant="outline" className="w-full">
-              Login with Google
+              Đăng nhập với Google
             </Button>
           </div>
           <div className="mt-4 text-center text-sm">
-            Don&apos;t have an account?{' '}
+            Chưa có tài khoản?{' '}
             <Link href="#" className="underline">
-              Sign up
+              Đăng ký
             </Link>
           </div>
         </CardContent>

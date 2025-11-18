@@ -12,10 +12,10 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const SuggestSimilarSongsInputSchema = z.object({
-  title: z.string().describe('The title of the song.'),
-  artist: z.string().describe('The artist of the song.'),
-  genre: z.string().describe('The genre of the song.'),
-  lyrics: z.string().optional().describe('The lyrics of the song.'),
+  title: z.string().describe('Tiêu đề của bài hát.'),
+  artist: z.string().describe('Nghệ sĩ của bài hát.'),
+  genre: z.string().describe('Thể loại của bài hát.'),
+  lyrics: z.string().optional().describe('Lời của bài hát.'),
 });
 
 export type SuggestSimilarSongsInput = z.infer<typeof SuggestSimilarSongsInputSchema>;
@@ -23,10 +23,10 @@ export type SuggestSimilarSongsInput = z.infer<typeof SuggestSimilarSongsInputSc
 const SuggestSimilarSongsOutputSchema = z.object({
   suggestions: z.array(
     z.object({
-      title: z.string().describe('The title of the suggested song.'),
-      artist: z.string().describe('The artist of the suggested song.'),
+      title: z.string().describe('Tiêu đề của bài hát được đề xuất.'),
+      artist: z.string().describe('Nghệ sĩ của bài hát được đề xuất.'),
     })
-  ).describe('A list of similar songs.'),
+  ).describe('Một danh sách các bài hát tương tự.'),
 });
 
 export type SuggestSimilarSongsOutput = z.infer<typeof SuggestSimilarSongsOutputSchema>;
@@ -39,14 +39,14 @@ const suggestSimilarSongsPrompt = ai.definePrompt({
   name: 'suggestSimilarSongsPrompt',
   input: {schema: SuggestSimilarSongsInputSchema},
   output: {schema: SuggestSimilarSongsOutputSchema},
-  prompt: `You are a music expert. Given a song's title, artist, genre, and lyrics, you will suggest other similar songs.
+  prompt: `Bạn là một chuyên gia âm nhạc. Dựa vào tiêu đề, nghệ sĩ, thể loại và lời của một bài hát, bạn sẽ đề xuất các bài hát tương tự khác.
 
-  Title: {{{title}}}
-  Artist: {{{artist}}}
-  Genre: {{{genre}}}
-  Lyrics: {{{lyrics}}}
+  Tiêu đề: {{{title}}}
+  Nghệ sĩ: {{{artist}}}
+  Thể loại: {{{genre}}}
+  Lời bài hát: {{{lyrics}}}
 
-  Suggest 5 similar songs, returning the title and artist for each.`,
+  Đề xuất 5 bài hát tương tự, trả về tiêu đề và nghệ sĩ cho mỗi bài.`,
 });
 
 const suggestSimilarSongsFlow = ai.defineFlow(

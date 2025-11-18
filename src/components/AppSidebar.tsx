@@ -31,30 +31,30 @@ export function AppSidebar() {
       <SidebarContent>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton asChild tooltip="Home">
+            <SidebarMenuButton asChild tooltip="Trang chủ">
               <Link href="/dashboard">
                 <Home />
-                <span>Home</span>
+                <span>Trang chủ</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
           <SidebarMenuItem>
-            <SidebarMenuButton tooltip="Search">
+            <SidebarMenuButton tooltip="Tìm kiếm">
               <Search />
-              <span>Search</span>
+              <span>Tìm kiếm</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
           <SidebarMenuItem>
-            <SidebarMenuButton tooltip="Your Library">
+            <SidebarMenuButton tooltip="Thư viện">
               <Library />
-              <span>Your Library</span>
+              <span>Thư viện</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
         <SidebarSeparator />
         <SidebarGroup className="p-0">
           <SidebarGroupLabel className="flex items-center justify-between">
-            Playlists
+            Danh sách phát
             <button className="text-muted-foreground hover:text-foreground">
               <Plus className="h-4 w-4" />
             </button>
@@ -77,9 +77,9 @@ export function AppSidebar() {
       <SidebarFooter>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton size="sm" tooltip="Liked Songs">
+            <SidebarMenuButton size="sm" tooltip="Bài hát đã thích">
               <div className="h-5 w-5 rounded-sm bg-gradient-to-br from-indigo-500 to-purple-500" />
-              <span>Liked Songs</span>
+              <span>Bài hát đã thích</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>

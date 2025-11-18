@@ -3,38 +3,38 @@ import type { Artist, Playlist, Song, User } from './types';
 const now = new Date().toISOString();
 
 export const artists: Artist[] = [
-  { id: 'artist-1', name: 'Cosmic Echoes', photoUrl: 'https://picsum.photos/seed/101/100/100', bio: 'Pioneers of ambient electronic music.', popularSongs: ['song-1', 'song-2', 'song-7', 'song-10'], createdAt: now },
-  { id: 'artist-2', name: 'Midnight Bloom', photoUrl: 'https://picsum.photos/seed/102/100/100', bio: 'Soothing lo-fi beats for late night studies.', popularSongs: ['song-3', 'song-4', 'song-8'], createdAt: now },
-  { id: 'artist-3', name: 'Nova', photoUrl: 'https://picsum.photos/seed/103/100/100', bio: 'Energetic pop artist with a futuristic sound.', popularSongs: ['song-5', 'song-6', 'song-9'], createdAt: now },
-  { id: 'artist-4', name: 'Diamond Drive', photoUrl: 'https://picsum.photos/seed/104/100/100', bio: 'High-octane rock anthems.', popularSongs: ['song-11', 'song-12'], createdAt: now },
+  { id: 'artist-1', name: 'Tiếng Vọng Vũ Trụ', photoUrl: 'https://picsum.photos/seed/101/100/100', bio: 'Những người tiên phong của âm nhạc điện tử ambient.', popularSongs: ['song-1', 'song-2', 'song-7', 'song-10'], createdAt: now },
+  { id: 'artist-2', name: 'Đóa Hoa Nửa Đêm', photoUrl: 'https://picsum.photos/seed/102/100/100', bio: 'Những giai điệu lo-fi nhẹ nhàng cho những đêm học khuya.', popularSongs: ['song-3', 'song-4', 'song-8'], createdAt: now },
+  { id: 'artist-3', name: 'Nova', photoUrl: 'https://picsum.photos/seed/103/100/100', bio: 'Nghệ sĩ pop năng động với âm thanh tương lai.', popularSongs: ['song-5', 'song-6', 'song-9'], createdAt: now },
+  { id: 'artist-4', name: 'Diamond Drive', photoUrl: 'https://picsum.photos/seed/104/100/100', bio: 'Những bản rock anthem mạnh mẽ.', popularSongs: ['song-11', 'song-12'], createdAt: now },
 ];
 
 export const songs: Song[] = [
-  { id: 'song-1', title: 'Starlight Drift', artist: 'Cosmic Echoes', album: 'Galactic Tides', genre: 'Ambient', duration: 245, coverUrl: 'https://picsum.photos/seed/1/300/300', audioUrl: '/audio/sample-1.mp3', plays: 123456, createdAt: now },
-  { id: 'song-2', title: 'Nebula Dreams', artist: 'Cosmic Echoes', album: 'Galactic Tides', genre: 'Ambient', duration: 302, coverUrl: 'https://picsum.photos/seed/1/300/300', audioUrl: '/audio/sample-2.mp3', plays: 98765, createdAt: now },
-  { id: 'song-3', title: 'Rainy Night in Tokyo', artist: 'Midnight Bloom', album: 'City Whispers', genre: 'Lo-fi', duration: 180, coverUrl: 'https://picsum.photos/seed/2/300/300', audioUrl: '/audio/sample-3.mp3', plays: 234567, createdAt: now },
-  { id: 'song-4', title: 'Coffee Shop Murmurs', artist: 'Midnight Bloom', album: 'City Whispers', genre: 'Lo-fi', duration: 210, coverUrl: 'https://picsum.photos/seed/2/300/300', audioUrl: '/audio/sample-1.mp3', plays: 189432, createdAt: now },
-  { id: 'song-5', title: 'Future Funk', artist: 'Nova', album: 'Cybernetic', genre: 'Pop', duration: 195, coverUrl: 'https://picsum.photos/seed/3/300/300', audioUrl: '/audio/sample-2.mp3', plays: 345678, createdAt: now },
-  { id: 'song-6', title: 'Chrome Heart', artist: 'Nova', album: 'Cybernetic', genre: 'Pop', duration: 220, coverUrl: 'https://picsum.photos/seed/3/300/300', audioUrl: '/audio/sample-3.mp3', plays: 298765, createdAt: now },
-  { id: 'song-7', title: 'Ocean Breath', artist: 'Cosmic Echoes', album: 'Deep Blue', genre: 'Ambient', duration: 450, coverUrl: 'https://picsum.photos/seed/7/300/300', audioUrl: '/audio/sample-1.mp3', plays: 88765, createdAt: now },
-  { id: 'song-8', title: 'Sunrise Over Sleeping City', artist: 'Midnight Bloom', album: 'Daybreak', genre: 'Lo-fi', duration: 190, coverUrl: 'https://picsum.photos/seed/4/300/300', audioUrl: '/audio/sample-2.mp3', plays: 450123, createdAt: now },
-  { id: 'song-9', title: 'Retro Drive', artist: 'Nova', album: '80s Flashback', genre: 'Synthwave', duration: 260, coverUrl: 'https://picsum.photos/seed/5/300/300', audioUrl: '/audio/sample-3.mp3', plays: 310987, createdAt: now },
-  { id: 'song-10', title: 'Forest Spirits', artist: 'Cosmic Echoes', album: 'Whispering Woods', genre: 'Ambient', duration: 320, coverUrl: 'https://picsum.photos/seed/8/300/300', audioUrl: '/audio/sample-1.mp3', plays: 150234, createdAt: now },
-  { id: 'song-11', title: 'Rebel Yell', artist: 'Diamond Drive', album: 'Hardwired', genre: 'Rock', duration: 235, coverUrl: 'https://picsum.photos/seed/11/300/300', audioUrl: '/audio/sample-2.mp3', plays: 501234, createdAt: now },
-  { id: 'song-12', title: 'Highway Freedom', artist: 'Diamond Drive', album: 'Hardwired', genre: 'Rock', duration: 280, coverUrl: 'https://picsum.photos/seed/11/300/300', audioUrl: '/audio/sample-3.mp3', plays: 480987, createdAt: now },
-  { id: 'song-13', title: 'Lunar Phases', artist: 'Cosmic Echoes', album: 'Deep Blue', genre: 'Ambient', duration: 310, coverUrl: 'https://picsum.photos/seed/7/300/300', audioUrl: '/audio/sample-1.mp3', plays: 70123, createdAt: now },
-  { id: 'song-14', title: 'Neon Sunset', artist: 'Nova', album: '80s Flashback', genre: 'Synthwave', duration: 240, coverUrl: 'https://picsum.photos/seed/5/300/300', audioUrl: '/audio/sample-2.mp3', plays: 280456, createdAt: now },
+  { id: 'song-1', title: 'Lướt Trong Ánh Sao', artist: 'Tiếng Vọng Vũ Trụ', album: 'Thủy Triều Thiên Hà', genre: 'Ambient', duration: 245, coverUrl: 'https://picsum.photos/seed/1/300/300', audioUrl: '/audio/sample-1.mp3', plays: 123456, createdAt: now },
+  { id: 'song-2', title: 'Giấc Mơ Tinh Vân', artist: 'Tiếng Vọng Vũ Trụ', album: 'Thủy Triều Thiên Hà', genre: 'Ambient', duration: 302, coverUrl: 'https://picsum.photos/seed/1/300/300', audioUrl: '/audio/sample-2.mp3', plays: 98765, createdAt: now },
+  { id: 'song-3', title: 'Đêm Mưa ở Tokyo', artist: 'Đóa Hoa Nửa Đêm', album: 'Lời Thì Thầm Thành Phố', genre: 'Lo-fi', duration: 180, coverUrl: 'https://picsum.photos/seed/2/300/300', audioUrl: '/audio/sample-3.mp3', plays: 234567, createdAt: now },
+  { id: 'song-4', title: 'Tiếng Thì Thầm Quán Cà Phê', artist: 'Đóa Hoa Nửa Đêm', album: 'Lời Thì Thầm Thành Phố', genre: 'Lo-fi', duration: 210, coverUrl: 'https://picsum.photos/seed/2/300/300', audioUrl: '/audio/sample-1.mp3', plays: 189432, createdAt: now },
+  { id: 'song-5', title: 'Future Funk', artist: 'Nova', album: 'Điện Tử', genre: 'Pop', duration: 195, coverUrl: 'https://picsum.photos/seed/3/300/300', audioUrl: '/audio/sample-2.mp3', plays: 345678, createdAt: now },
+  { id: 'song-6', title: 'Trái Tim Sắt', artist: 'Nova', album: 'Điện Tử', genre: 'Pop', duration: 220, coverUrl: 'https://picsum.photos/seed/3/300/300', audioUrl: '/audio/sample-3.mp3', plays: 298765, createdAt: now },
+  { id: 'song-7', title: 'Hơi Thở Đại Dương', artist: 'Tiếng Vọng Vũ Trụ', album: 'Biển Xanh Sâu Thẳm', genre: 'Ambient', duration: 450, coverUrl: 'https://picsum.photos/seed/7/300/300', audioUrl: '/audio/sample-1.mp3', plays: 88765, createdAt: now },
+  { id: 'song-8', title: 'Bình Minh Trên Thành Phố Ngủ Yên', artist: 'Đóa Hoa Nửa Đêm', album: 'Rạng Đông', genre: 'Lo-fi', duration: 190, coverUrl: 'https://picsum.photos/seed/4/300/300', audioUrl: '/audio/sample-2.mp3', plays: 450123, createdAt: now },
+  { id: 'song-9', title: 'Lái Xe Cổ Điển', artist: 'Nova', album: 'Hồi Ức Thập Niên 80', genre: 'Synthwave', duration: 260, coverUrl: 'https://picsum.photos/seed/5/300/300', audioUrl: '/audio/sample-3.mp3', plays: 310987, createdAt: now },
+  { id: 'song-10', title: 'Linh Hồn Rừng Xanh', artist: 'Tiếng Vọng Vũ Trụ', album: 'Rừng Xanh Thì Thầm', genre: 'Ambient', duration: 320, coverUrl: 'https://picsum.photos/seed/8/300/300', audioUrl: '/audio/sample-1.mp3', plays: 150234, createdAt: now },
+  { id: 'song-11', title: 'Tiếng Hét Nổi Loạn', artist: 'Diamond Drive', album: 'Hardwired', genre: 'Rock', duration: 235, coverUrl: 'https://picsum.photos/seed/11/300/300', audioUrl: '/audio/sample-2.mp3', plays: 501234, createdAt: now },
+  { id: 'song-12', title: 'Tự Do Trên Xa Lộ', artist: 'Diamond Drive', album: 'Hardwired', genre: 'Rock', duration: 280, coverUrl: 'https://picsum.photos/seed/11/300/300', audioUrl: '/audio/sample-3.mp3', plays: 480987, createdAt: now },
+  { id: 'song-13', title: 'Chu Kỳ Mặt Trăng', artist: 'Tiếng Vọng Vũ Trụ', album: 'Biển Xanh Sâu Thẳm', genre: 'Ambient', duration: 310, coverUrl: 'https://picsum.photos/seed/7/300/300', audioUrl: '/audio/sample-1.mp3', plays: 70123, createdAt: now },
+  { id: 'song-14', title: 'Hoàng Hôn Neon', artist: 'Nova', album: 'Hồi Ức Thập Niên 80', genre: 'Synthwave', duration: 240, coverUrl: 'https://picsum.photos/seed/5/300/300', audioUrl: '/audio/sample-2.mp3', plays: 280456, createdAt: now },
 ];
 
 export const playlists: Playlist[] = [
-  { id: 'pl-1', name: 'Galactic Tides', description: 'Journey through space and time.', ownerId: 'user-1', coverUrl: 'https://picsum.photos/seed/1/300/300', songs: ['song-1', 'song-2'], color: '#2c3e50', createdAt: now },
-  { id: 'pl-2', name: 'City Whispers', description: 'Lo-fi beats for rainy days.', ownerId: 'user-1', coverUrl: 'https://picsum.photos/seed/2/300/300', songs: ['song-3', 'song-4', 'song-8'], color: '#8e44ad', createdAt: now },
-  { id: 'pl-3', name: 'Cybernetic', description: 'The sound of the future.', ownerId: 'user-1', coverUrl: 'https://picsum.photos/seed/3/300/300', songs: ['song-5', 'song-6', 'song-9', 'song-14'], color: '#d35400', createdAt: now },
-  { id: 'pl-4', name: 'Ambient Focus', description: 'Music to help you concentrate.', ownerId: 'user-1', coverUrl: 'https://picsum.photos/seed/7/300/300', songs: ['song-1', 'song-2', 'song-7', 'song-10', 'song-13'], color: '#16a085', createdAt: now },
-  { id: 'pl-5', name: 'Trending Now', description: 'The hottest tracks right now.', ownerId: 'system', coverUrl: 'https://picsum.photos/seed/6/300/300', songs: ['song-11', 'song-8', 'song-5', 'song-12'], color: '#c0392b', createdAt: now },
-  { id: 'pl-6', name: 'Synthwave Dreams', description: '80s inspired synthwave classics.', ownerId: 'user-1', coverUrl: 'https://picsum.photos/seed/5/300/300', songs: ['song-9', 'song-14'], color: '#f39c12', createdAt: now },
-  { id: 'pl-7', name: 'Rock Anthems', description: 'For when you need to turn it up to 11.', ownerId: 'user-1', coverUrl: 'https://picsum.photos/seed/11/300/300', songs: ['song-11', 'song-12'], color: '#e74c3c', createdAt: now },
-  { id: 'pl-8', name: 'Late Night Lo-fi', description: 'Chill beats to relax and study to.', ownerId: 'user-1', coverUrl: 'https://picsum.photos/seed/4/300/300', songs: ['song-3', 'song-4', 'song-8'], color: '#34495e', createdAt: now },
+  { id: 'pl-1', name: 'Thủy Triều Thiên Hà', description: 'Hành trình xuyên không gian và thời gian.', ownerId: 'user-1', coverUrl: 'https://picsum.photos/seed/1/300/300', songs: ['song-1', 'song-2'], color: '#2c3e50', createdAt: now },
+  { id: 'pl-2', name: 'Lời Thì Thầm Thành Phố', description: 'Những giai điệu lo-fi cho ngày mưa.', ownerId: 'user-1', coverUrl: 'https://picsum.photos/seed/2/300/300', songs: ['song-3', 'song-4', 'song-8'], color: '#8e44ad', createdAt: now },
+  { id: 'pl-3', name: 'Điện Tử', description: 'Âm thanh của tương lai.', ownerId: 'user-1', coverUrl: 'https://picsum.photos/seed/3/300/300', songs: ['song-5', 'song-6', 'song-9', 'song-14'], color: '#d35400', createdAt: now },
+  { id: 'pl-4', name: 'Tập Trung', description: 'Âm nhạc giúp bạn tập trung.', ownerId: 'user-1', coverUrl: 'https://picsum.photos/seed/7/300/300', songs: ['song-1', 'song-2', 'song-7', 'song-10', 'song-13'], color: '#16a085', createdAt: now },
+  { id: 'pl-5', name: 'Thịnh Hành', description: 'Những bản nhạc hot nhất hiện nay.', ownerId: 'system', coverUrl: 'https://picsum.photos/seed/6/300/300', songs: ['song-11', 'song-8', 'song-5', 'song-12'], color: '#c0392b', createdAt: now },
+  { id: 'pl-6', name: 'Giấc Mơ Synthwave', description: 'Những bản synthwave kinh điển lấy cảm hứng từ thập niên 80.', ownerId: 'user-1', coverUrl: 'https://picsum.photos/seed/5/300/300', songs: ['song-9', 'song-14'], color: '#f39c12', createdAt: now },
+  { id: 'pl-7', name: 'Rock Anthems', description: 'Khi bạn cần vặn âm lượng lên mức 11.', ownerId: 'user-1', coverUrl: 'https://picsum.photos/seed/11/300/300', songs: ['song-11', 'song-12'], color: '#e74c3c', createdAt: now },
+  { id: 'pl-8', name: 'Lo-fi Đêm Muộn', description: 'Những giai điệu thư giãn để học bài và nghỉ ngơi.', ownerId: 'user-1', coverUrl: 'https://picsum.photos/seed/4/300/300', songs: ['song-3', 'song-4', 'song-8'], color: '#34495e', createdAt: now },
 ];
 
 export const user: User = {

@@ -28,7 +28,7 @@ export function PlaylistCard({ playlist }: PlaylistCardProps) {
             <Button
               size="icon"
               className="absolute bottom-2 right-2 h-10 w-10 rounded-full bg-primary shadow-lg opacity-0 transition-all duration-300 group-hover:opacity-100 group-hover:bottom-4"
-              aria-label={`Play ${playlist.name}`}
+              aria-label={`Phát ${playlist.name}`}
             >
               <Play className="h-5 w-5 fill-primary-foreground text-primary-foreground" />
             </Button>

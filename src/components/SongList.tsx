@@ -25,7 +25,7 @@ export function SongList({ songs }: SongListProps) {
       <TableHeader>
         <TableRow>
           <TableHead className="w-12">#</TableHead>
-          <TableHead>Title</TableHead>
+          <TableHead>Tiêu đề</TableHead>
           <TableHead className="hidden md:table-cell">Album</TableHead>
           <TableHead className="text-right">
             <Clock className="inline-block h-4 w-4" />
