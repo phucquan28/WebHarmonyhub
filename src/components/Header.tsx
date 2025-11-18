@@ -49,6 +49,7 @@ import { useSidebar } from './ui/sidebar';
 import { UserProfile } from './UserProfile';
 import { AppSettings } from './AppSettings';
 import { Input } from './ui/input';
+import { SearchDialog } from './SearchDialog';
 
 export function Header() {
   const { toggleSidebar } = useSidebar();
@@ -58,6 +59,7 @@ export function Header() {
   const [isForwardAlertOpen, setForwardAlertOpen] = useState(false);
   const [isAllNotificationsOpen, setAllNotificationsOpen] = useState(false);
   const [isUpgradeProOpen, setUpgradeProOpen] = useState(false);
+  const [isSearchOpen, setSearchOpen] = useState(false);
 
   const router = useRouter();
 
@@ -87,6 +89,8 @@ export function Header() {
             <Input
               placeholder="Bạn muốn nghe gì?"
               className="pl-10 h-9"
+              onFocus={() => setSearchOpen(true)}
+              readOnly
             />
           </div>
         </div>
@@ -168,6 +172,7 @@ export function Header() {
       </header>
       <UserProfile open={isProfileOpen} onOpenChange={setProfileOpen} />
       <AppSettings open={isSettingsOpen} onOpenChange={setSettingsOpen} />
+      <SearchDialog open={isSearchOpen} onOpenChange={setSearchOpen} />
 
       <AlertDialog open={isBackAlertOpen} onOpenChange={setBackAlertOpen}>
         <AlertDialogContent>
