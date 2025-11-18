@@ -42,7 +42,8 @@ export function Header() {
   const { toggleSidebar } = useSidebar();
   const [isProfileOpen, setProfileOpen] = useState(false);
   const [isSettingsOpen, setSettingsOpen] = useState(false);
-  const [isHistoryAlertOpen, setHistoryAlertOpen] = useState(false);
+  const [isBackAlertOpen, setBackAlertOpen] = useState(false);
+  const [isForwardAlertOpen, setForwardAlertOpen] = useState(false);
   const router = useRouter();
 
   return (
@@ -67,11 +68,11 @@ export function Header() {
             </svg>
             <span className="sr-only">Chuyển đổi thanh bên</span>
           </Button>
-          <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => setHistoryAlertOpen(true)}>
+          <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => setBackAlertOpen(true)}>
             <ChevronLeft className="h-4 w-4" />
             <span className="sr-only">Quay lại</span>
           </Button>
-          <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => router.forward()}>
+          <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => setForwardAlertOpen(true)}>
             <ChevronRight className="h-4 w-4" />
             <span className="sr-only">Tiến</span>
           </Button>
@@ -147,7 +148,7 @@ export function Header() {
       <UserProfile open={isProfileOpen} onOpenChange={setProfileOpen} />
       <AppSettings open={isSettingsOpen} onOpenChange={setSettingsOpen} />
 
-      <AlertDialog open={isHistoryAlertOpen} onOpenChange={setHistoryAlertOpen}>
+      <AlertDialog open={isBackAlertOpen} onOpenChange={setBackAlertOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Xác nhận điều hướng</AlertDialogTitle>
@@ -158,6 +159,21 @@ export function Header() {
           <AlertDialogFooter>
             <AlertDialogCancel>Hủy</AlertDialogCancel>
             <AlertDialogAction onClick={() => router.back()}>Tiếp tục</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={isForwardAlertOpen} onOpenChange={setForwardAlertOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Xác nhận điều hướng</AlertDialogTitle>
+            <AlertDialogDescription>
+              Bạn có chắc chắn muốn đi đến trang tiếp theo không?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Hủy</AlertDialogCancel>
+            <AlertDialogAction onClick={() => router.forward()}>Tiếp tục</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
