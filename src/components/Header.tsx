@@ -10,6 +10,7 @@ import {
   Settings,
   Crown,
   Menu,
+  Search,
 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -47,6 +48,7 @@ import { useRouter } from 'next/navigation';
 import { useSidebar } from './ui/sidebar';
 import { UserProfile } from './UserProfile';
 import { AppSettings } from './AppSettings';
+import { Input } from './ui/input';
 
 export function Header() {
   const { toggleSidebar } = useSidebar();
@@ -79,7 +81,14 @@ export function Header() {
           </div>
         </div>
 
-        <div className="flex-1">
+        <div className="flex-1 flex justify-center px-4">
+          <div className="relative w-full max-w-md">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Bạn muốn nghe gì?"
+              className="pl-10 h-9"
+            />
+          </div>
         </div>
 
         <div className="flex items-center justify-end gap-1 sm:gap-2">

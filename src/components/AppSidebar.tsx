@@ -15,7 +15,7 @@ import {
   SidebarSeparator,
 } from '@/components/ui/sidebar';
 import { playlists, songs } from '@/lib/data';
-import { Home, Library, Plus, Music2, Search } from 'lucide-react';
+import { Home, Library, Plus, Music2 } from 'lucide-react';
 import Link from 'next/link';
 import { LibraryDialog } from './LibraryDialog';
 import {
@@ -29,7 +29,7 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
-import { Label } from './ui/label';
+import { Label } } from './ui/label';
 import { Textarea } from './ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { SongList } from './SongList';
@@ -74,12 +74,6 @@ export function AppSidebar() {
                   <Home />
                   <span>Trang chủ</span>
                 </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton tooltip="Tìm kiếm" onClick={() => setSearchOpen(true)}>
-                <Search />
-                <span>Tìm kiếm</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
