@@ -11,6 +11,7 @@ import {
   Crown,
   Menu,
   Search,
+  CreditCard,
 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -53,6 +54,7 @@ import { SearchDialog } from './SearchDialog';
 import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from './ui/card';
 import { cn } from '@/lib/utils';
+import { Label } from './ui/label';
 
 export function Header() {
   const { toggleSidebar } = useSidebar();
@@ -62,17 +64,26 @@ export function Header() {
   const [isForwardAlertOpen, setForwardAlertOpen] = useState(false);
   const [isAllNotificationsOpen, setAllNotificationsOpen] = useState(false);
   const [isUpgradeProOpen, setUpgradeProOpen] = useState(false);
+  const [isPaymentOpen, setPaymentOpen] = useState(false);
+  const [selectedPlan, setSelectedPlan] = useState('');
   const [isSearchOpen, setSearchOpen] = useState(false);
   const { toast } = useToast();
 
   const router = useRouter();
   
-  const handleUpgrade = (planName: string) => {
-    toast({
-      title: 'Yêu cầu đang được xử lý',
-      description: `Cảm ơn bạn đã nâng cấp lên gói ${planName} của HarmonyHub Pro!`,
-    });
+  const handleUpgradeClick = (planName: string) => {
+    setSelectedPlan(planName);
     setUpgradeProOpen(false);
+    setPaymentOpen(true);
+  };
+
+  const handlePaymentSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setPaymentOpen(false);
+    toast({
+      title: 'Thanh toán thành công!',
+      description: `Cảm ơn bạn đã nâng cấp lên gói ${selectedPlan} của HarmonyHub Pro!`,
+    });
   };
 
   return (
@@ -270,7 +281,7 @@ export function Header() {
                 </ul>
               </CardContent>
               <CardFooter>
-                <Button className="w-full" onClick={() => handleUpgrade("Hàng tháng")}>Chọn gói tháng</Button>
+                <Button className="w-full" onClick={() => handleUpgradeClick("Hàng tháng")}>Chọn gói tháng</Button>
               </CardFooter>
             </Card>
             <Card className={cn("flex flex-col border-primary shadow-lg shadow-primary/20")}>
@@ -287,10 +298,51 @@ export function Header() {
                 </ul>
               </CardContent>
               <CardFooter>
-                <Button variant="draw-border" className="w-full" onClick={() => handleUpgrade("Hàng năm")}>Chọn gói năm</Button>
+                <Button variant="draw-border" className="w-full" onClick={() => handleUpgradeClick("Hàng năm")}>Chọn gói năm</Button>
               </CardFooter>
             </Card>
           </div>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={isPaymentOpen} onOpenChange={setPaymentOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Hoàn tất thanh toán</DialogTitle>
+            <DialogDescription>
+              Bạn đang nâng cấp lên gói {selectedPlan}. Vui lòng nhập thông tin thanh toán của bạn.
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handlePaymentSubmit}>
+            <div className="grid gap-4 py-4">
+              <div className="grid gap-2">
+                <Label htmlFor="card-number">Số thẻ</Label>
+                <div className="relative">
+                  <Input id="card-number" placeholder="0000 0000 0000 0000" required />
+                  <CreditCard className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                </div>
+              </div>
+              <div className="grid grid-cols-3 gap-4">
+                <div className="grid gap-2 col-span-2">
+                  <Label htmlFor="expiry-date">Ngày hết hạn</Label>
+                  <Input id="expiry-date" placeholder="MM / YY" required />
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="cvc">CVC</Label>
+                  <Input id="cvc" placeholder="123" required />
+                </div>
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="card-name">Tên trên thẻ</Label>
+                <Input id="card-name" placeholder="Tên đầy đủ của bạn" required />
+              </div>
+            </div>
+            <DialogFooter>
+              <DialogClose asChild>
+                  <Button type="button" variant="secondary">Hủy</Button>
+              </DialogClose>
+              <Button type="submit">Thanh toán ngay</Button>
+            </DialogFooter>
+          </form>
         </DialogContent>
       </Dialog>
     </>
