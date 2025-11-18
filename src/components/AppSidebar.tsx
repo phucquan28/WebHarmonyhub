@@ -18,9 +18,11 @@ import { playlists } from '@/lib/data';
 import { Home, Search, Library, Plus, Music2 } from 'lucide-react';
 import Link from 'next/link';
 import { SearchDialog } from './SearchDialog';
+import { LibraryDialog } from './LibraryDialog';
 
 export function AppSidebar() {
   const [isSearchOpen, setSearchOpen] = useState(false);
+  const [isLibraryOpen, setLibraryOpen] = useState(false);
 
   return (
     <>
@@ -50,7 +52,7 @@ export function AppSidebar() {
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton tooltip="Thư viện">
+              <SidebarMenuButton tooltip="Thư viện" onClick={() => setLibraryOpen(true)}>
                 <Library />
                 <span>Thư viện</span>
               </SidebarMenuButton>
@@ -91,6 +93,7 @@ export function AppSidebar() {
         </SidebarFooter>
       </Sidebar>
       <SearchDialog open={isSearchOpen} onOpenChange={setSearchOpen} />
+      <LibraryDialog open={isLibraryOpen} onOpenChange={setLibraryOpen} />
     </>
   );
 }
