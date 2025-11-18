@@ -36,9 +36,11 @@ export default function LoginPage() {
             <Button asChild type="submit" className="w-full" variant="draw-border">
               <Link href="/dashboard">Đăng nhập</Link>
             </Button>
-            <Button variant="outline" className="w-full">
-              Đăng nhập với Google
-            </Button>
+            <div className="relative w-full p-px">
+              <Button variant="aurora-border" className="w-full">
+                Đăng nhập với Google
+              </Button>
+            </div>
           </div>
           <div className="mt-4 text-center text-sm">
             Chưa có tài khoản?{' '}

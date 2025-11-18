@@ -19,6 +19,8 @@ const buttonVariants = cva(
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
         "draw-border": "border-0 bg-transparent text-foreground hover:text-primary btn-draw-border",
+        "aurora-border":
+          "bg-background text-foreground btn-aurora-border border-0",
       },
       size: {
         default: "h-10 px-4 py-2",
