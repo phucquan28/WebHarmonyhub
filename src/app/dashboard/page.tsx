@@ -19,12 +19,12 @@ export default function DashboardPage() {
   return (
     <div className="p-4 sm:p-6">
       <div className="mb-8">
-        <h1 className="font-headline text-3xl font-bold">Chào buổi sáng, {user.displayName}</h1>
+        <h1 className="font-headline text-2xl sm:text-3xl font-bold">Chào buổi sáng, {user.displayName}</h1>
         <p className="text-muted-foreground">Hãy bắt đầu ngày mới với âm nhạc nào.</p>
       </div>
 
       <div className="mb-8">
-        <h2 className="font-headline text-2xl font-semibold mb-4">Danh sách phát nổi bật</h2>
+        <h2 className="font-headline text-xl sm:text-2xl font-semibold mb-4">Danh sách phát nổi bật</h2>
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
           {featuredPlaylists.map((playlist) => (
             <PlaylistCard key={playlist.id} playlist={playlist} />
@@ -33,7 +33,7 @@ export default function DashboardPage() {
       </div>
       
       <div className="mb-8">
-        <h2 className="font-headline text-2xl font-semibold mb-4">Thể loại thịnh hành</h2>
+        <h2 className="font-headline text-xl sm:text-2xl font-semibold mb-4">Thể loại thịnh hành</h2>
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
           {genres.map((genre) => (
             <Card key={genre.name} className="group overflow-hidden transition-all duration-300 hover:bg-secondary hover:shadow-md cursor-pointer">
@@ -46,7 +46,7 @@ export default function DashboardPage() {
                   className="aspect-square w-full rounded-md object-cover transition-transform duration-300 group-hover:scale-105"
                   data-ai-hint={genre.hint}
                 />
-                <h3 className="font-semibold p-4">{genre.name}</h3>
+                <h3 className="font-semibold p-3 sm:p-4 text-sm sm:text-base">{genre.name}</h3>
               </CardContent>
             </Card>
           ))}
@@ -54,7 +54,7 @@ export default function DashboardPage() {
       </div>
 
       <div>
-        <h2 className="font-headline text-2xl font-semibold mb-4">Thịnh hành</h2>
+        <h2 className="font-headline text-xl sm:text-2xl font-semibold mb-4">Thịnh hành</h2>
         <SongList songs={trendingSongs} />
       </div>
     </div>

@@ -92,30 +92,30 @@ export function Player() {
   return (
     <div
       className={cn(
-        'fixed bottom-0 left-0 right-0 z-50 h-24 border-t bg-background/80 p-4 backdrop-blur-md transition-transform duration-500',
+        'fixed bottom-0 left-0 right-0 z-50 h-24 border-t bg-background/80 p-2 sm:p-4 backdrop-blur-md transition-transform duration-500',
         currentSong ? 'translate-y-0' : 'translate-y-full'
       )}
     >
       <audio ref={audioRef} src={currentSong.audioUrl} />
-      <div className="grid h-full grid-cols-3 items-center">
-        <div className="flex items-center gap-3">
+      <div className="grid h-full grid-cols-[1fr_auto] sm:grid-cols-3 items-center">
+        <div className="flex items-center gap-2 sm:gap-3 overflow-hidden">
           <Image
             src={currentSong.coverUrl}
             alt={currentSong.title}
             width={56}
             height={56}
-            className="h-14 w-14 rounded-md object-cover"
+            className="h-10 w-10 sm:h-14 sm:w-14 rounded-md object-cover"
             data-ai-hint="album cover"
           />
-          <div>
-            <p className="font-semibold">{currentSong.title}</p>
-            <p className="text-sm text-muted-foreground">{currentSong.artist}</p>
+          <div className="overflow-hidden whitespace-nowrap">
+            <p className="font-semibold text-sm sm:text-base truncate">{currentSong.title}</p>
+            <p className="text-xs sm:text-sm text-muted-foreground truncate">{currentSong.artist}</p>
           </div>
         </div>
 
-        <div className="flex flex-col items-center justify-center gap-2">
-          <div className="flex items-center gap-4">
-            <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-foreground">
+        <div className="flex flex-col items-center justify-center gap-2 order-first sm:order-none col-span-2 sm:col-span-1">
+          <div className="flex items-center gap-1 sm:gap-4">
+            <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-foreground hidden sm:flex">
               <Shuffle className="h-4 w-4" />
             </Button>
             <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-foreground" onClick={playPrev}>
@@ -127,22 +127,22 @@ export function Player() {
             <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-foreground" onClick={playNext}>
               <SkipForward className="h-5 w-5" />
             </Button>
-            <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-foreground">
+            <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-foreground hidden sm:flex">
               <Repeat className="h-4 w-4" />
             </Button>
           </div>
-          <div className="flex w-full max-w-xl items-center gap-2">
-            <span className="text-xs text-muted-foreground">{formatTime(audioRef.current?.currentTime ?? 0)}</span>
+          <div className="flex w-full max-w-xl items-center gap-2 absolute bottom-1 sm:static w-[calc(100%-1rem)] sm:w-full">
+            <span className="text-xs text-muted-foreground hidden sm:inline">{formatTime(audioRef.current?.currentTime ?? 0)}</span>
             <Slider
               value={[progress]}
               onValueChange={handleProgressChange}
               className="w-full"
             />
-            <span className="text-xs text-muted-foreground">{formatTime(duration)}</span>
+            <span className="text-xs text-muted-foreground hidden sm:inline">{formatTime(duration)}</span>
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-2">
+        <div className="hidden sm:flex items-center justify-end gap-2">
           <VolumeIcon className="h-5 w-5 text-muted-foreground" />
           <Slider
             defaultValue={[50]}

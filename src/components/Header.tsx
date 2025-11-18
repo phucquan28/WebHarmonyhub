@@ -11,6 +11,7 @@ import {
   Settings,
   Upload,
   Crown,
+  Menu,
 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -40,97 +41,60 @@ import { useRouter } from 'next/navigation';
 import { useSidebar } from './ui/sidebar';
 import { UserProfile } from './UserProfile';
 import { AppSettings } from './AppSettings';
+import { SearchDialog } from './SearchDialog';
 
 export function Header() {
   const { toggleSidebar } = useSidebar();
   const [isProfileOpen, setProfileOpen] = useState(false);
   const [isSettingsOpen, setSettingsOpen] = useState(false);
+  const [isSearchOpen, setSearchOpen] = useState(false);
   const [isBackAlertOpen, setBackAlertOpen] = useState(false);
   const [isForwardAlertOpen, setForwardAlertOpen] = useState(false);
   const router = useRouter();
 
   return (
     <>
-      <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background/80 px-4 backdrop-blur-sm md:px-6">
+      <header className="sticky top-0 z-30 flex h-16 items-center gap-2 sm:gap-4 border-b bg-background/80 px-4 backdrop-blur-sm md:px-6">
         <div className="flex items-center gap-2">
           <Button variant="ghost" size="icon" className="md:hidden" onClick={toggleSidebar}>
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="h-6 w-6"
-            >
-              <rect width="18" height="18" x="3" y="3" rx="2" />
-              <path d="M9 3v18" />
-            </svg>
+            <Menu className="h-6 w-6" />
             <span className="sr-only">Chuyển đổi thanh bên</span>
           </Button>
-          <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => setBackAlertOpen(true)}>
-            <ChevronLeft className="h-4 w-4" />
-            <span className="sr-only">Quay lại</span>
-          </Button>
-          <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => setForwardAlertOpen(true)}>
-            <ChevronRight className="h-4 w-4" />
-            <span className="sr-only">Tiến</span>
-          </Button>
+          <div className="hidden sm:flex items-center gap-2">
+            <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => setBackAlertOpen(true)}>
+              <ChevronLeft className="h-4 w-4" />
+              <span className="sr-only">Quay lại</span>
+            </Button>
+            <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => setForwardAlertOpen(true)}>
+              <ChevronRight className="h-4 w-4" />
+              <span className="sr-only">Tiến</span>
+            </Button>
+          </div>
         </div>
-        <div className="flex-1 md:grow-0">
+
+        <div className="flex-1">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground sm:hidden" onClick={() => setSearchOpen(true)} />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground hidden sm:block" />
             <Input
               placeholder="Tìm kiếm..."
-              className="h-9 w-full rounded-full bg-secondary pl-10 md:w-64 lg:w-96"
+              className="h-9 w-full rounded-full bg-secondary pl-10 sm:w-64 md:w-80 lg:w-96 hidden sm:block"
+            />
+             <Input
+              placeholder="Tìm kiếm..."
+              className="h-9 w-full rounded-full bg-secondary pl-10 sm:hidden"
+              onFocus={() => setSearchOpen(true)}
+              readOnly
             />
           </div>
         </div>
-        <div className="flex flex-1 items-center justify-end gap-2">
-          <Button variant="ghost" size="sm" className="hidden md:inline-flex">
-            Try Next Pro
-          </Button>
-          <Button variant="ghost" size="sm" className="hidden md:inline-flex">
-            For Artists
-          </Button>
-          <Button variant="ghost" size="sm" className="hidden md:inline-flex">
-             <Upload className="mr-2 h-4 w-4" />
-            Upload
-          </Button>
 
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className='relative'>
-                <Bell className="h-5 w-5" />
-                <span className="absolute top-2 right-2.5 block h-2 w-2 rounded-full bg-primary" />
-                <span className="sr-only">Thông báo</span>
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-80">
-              <DropdownMenuLabel>Thông báo</DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem>
-                <div className="flex flex-col">
-                  <p className="font-semibold">Đề xuất playlist mới</p>
-                  <p className="text-xs text-muted-foreground">"Chill Lo-fi" đã được tạo cho bạn.</p>
-                </div>
-              </DropdownMenuItem>
-              <DropdownMenuItem>
-                <div className="flex flex-col">
-                  <p className="font-semibold">Bản phát hành mới</p>
-                  <p className="text-xs text-muted-foreground">"Nova" vừa phát hành album mới "Điện Tử".</p>
-                </div>
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem className="justify-center text-sm text-muted-foreground">
-                Xem tất cả thông báo
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-
+        <div className="flex items-center justify-end gap-1 sm:gap-2">
+           <Button variant="ghost" size="icon" className="relative">
+              <Bell className="h-5 w-5" />
+              <span className="absolute top-2 right-2.5 block h-2 w-2 rounded-full bg-primary" />
+              <span className="sr-only">Thông báo</span>
+            </Button>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" className="relative h-8 w-8 rounded-full">
@@ -177,6 +141,7 @@ export function Header() {
       </header>
       <UserProfile open={isProfileOpen} onOpenChange={setProfileOpen} />
       <AppSettings open={isSettingsOpen} onOpenChange={setSettingsOpen} />
+      <SearchDialog open={isSearchOpen} onOpenChange={setSearchOpen} />
 
       <AlertDialog open={isBackAlertOpen} onOpenChange={setBackAlertOpen}>
         <AlertDialogContent>
