@@ -14,7 +14,7 @@ import {
   SidebarFooter,
   SidebarSeparator,
 } from '@/components/ui/sidebar';
-import { playlists, songs } from '@/lib/data';
+import { playlists, songs, user } from '@/lib/data';
 import { Home, Library, Plus, Music2 } from 'lucide-react';
 import Link from 'next/link';
 import { LibraryDialog } from './LibraryDialog';
@@ -51,7 +51,7 @@ export function AppSidebar() {
     setCreatePlaylistOpen(false);
   };
   
-  const allSongs = songs;
+  const likedSongs = songs.filter(song => user.favorites.includes(song.id));
 
   return (
     <>
@@ -170,7 +170,7 @@ export function AppSidebar() {
             </DialogDescription>
           </DialogHeader>
           <div className="flex-1 overflow-auto -mx-6 px-6">
-            <SongList songs={allSongs} />
+            <SongList songs={likedSongs} />
           </div>
         </DialogContent>
       </Dialog>
