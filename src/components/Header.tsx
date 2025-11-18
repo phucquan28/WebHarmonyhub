@@ -81,8 +81,8 @@ export function Header() {
     e.preventDefault();
     setPaymentOpen(false);
     toast({
-      title: 'Thanh toán thành công!',
-      description: `Cảm ơn bạn đã nâng cấp lên gói ${selectedPlan} của HarmonyHub Pro!`,
+      title: 'Giao dịch hoàn tất!',
+      description: `Cảm ơn bạn đã nâng cấp lên gói ${selectedPlan}.`,
     });
   };
 
