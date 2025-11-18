@@ -50,6 +50,7 @@ import { UserProfile } from './UserProfile';
 import { AppSettings } from './AppSettings';
 import { Input } from './ui/input';
 import { SearchDialog } from './SearchDialog';
+import { useToast } from '@/hooks/use-toast';
 
 export function Header() {
   const { toggleSidebar } = useSidebar();
@@ -60,8 +61,17 @@ export function Header() {
   const [isAllNotificationsOpen, setAllNotificationsOpen] = useState(false);
   const [isUpgradeProOpen, setUpgradeProOpen] = useState(false);
   const [isSearchOpen, setSearchOpen] = useState(false);
+  const { toast } = useToast();
 
   const router = useRouter();
+  
+  const handleUpgrade = () => {
+    toast({
+      title: 'Yêu cầu đang được xử lý',
+      description: 'Cảm ơn bạn đã nâng cấp lên HarmonyHub Pro!',
+    });
+    setUpgradeProOpen(false);
+  };
 
   return (
     <>
@@ -250,7 +260,7 @@ export function Header() {
                 <li>Chất lượng âm thanh cao nhất</li>
                 <li>Truy cập sớm các bản phát hành mới</li>
             </ul>
-            <Button className="w-full" size="lg">Nâng cấp ngay</Button>
+            <Button className="w-full" size="lg" onClick={handleUpgrade}>Nâng cấp ngay</Button>
           </div>
         </DialogContent>
       </Dialog>
