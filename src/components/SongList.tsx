@@ -1,0 +1,86 @@
+'use client';
+
+import { Clock, Music2, Play } from 'lucide-react';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import type { Song } from '@/lib/types';
+import { usePlayer } from '@/context/PlayerContext';
+import { cn } from '@/lib/utils';
+import Image from 'next/image';
+
+type SongListProps = {
+  songs: Song[];
+};
+
+export function SongList({ songs }: SongListProps) {
+  const { playSong, currentSong, isPlaying } = usePlayer();
+
+  const formatDuration = (seconds: number) => {
+    const minutes = Math.floor(seconds / 60);
+    const remainingSeconds = seconds % 60;
+    return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
+  };
+
+  return (
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead className="w-12">#</TableHead>
+          <TableHead>Title</TableHead>
+          <TableHead className="hidden md:table-cell">Album</TableHead>
+          <TableHead className="text-right">
+            <Clock className="inline-block h-4 w-4" />
+          </TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {songs.map((song, index) => {
+          const isActive = currentSong?.id === song.id;
+          return (
+            <TableRow
+              key={song.id}
+              className="group cursor-pointer"
+              onClick={() => playSong(song, songs)}
+              data-state={isActive ? 'selected' : undefined}
+            >
+              <TableCell className="font-medium">
+                <div className="relative flex h-5 w-5 items-center justify-center">
+                  <span
+                    className={cn(
+                      'absolute transition-opacity',
+                      isActive ? 'opacity-0 group-hover:opacity-0' : 'opacity-100 group-hover:opacity-0'
+                    )}
+                  >
+                    {index + 1}
+                  </span>
+                  {isActive ? (
+                    <Music2 className="h-4 w-4 text-primary animate-pulse" />
+                  ) : (
+                    <Play className="absolute h-4 w-4 text-foreground opacity-0 transition-opacity group-hover:opacity-100" />
+                  )}
+                </div>
+              </TableCell>
+              <TableCell>
+                <div className="flex items-center gap-4">
+                  <Image
+                    src={song.coverUrl}
+                    alt={song.title}
+                    width={40}
+                    height={40}
+                    className="h-10 w-10 rounded-md object-cover"
+                    data-ai-hint="album cover"
+                  />
+                  <div>
+                    <div className={cn('font-medium', isActive && 'text-primary')}>{song.title}</div>
+                    <div className="text-sm text-muted-foreground">{song.artist}</div>
+                  </div>
+                </div>
+              </TableCell>
+              <TableCell className="hidden md:table-cell text-muted-foreground">{song.album}</TableCell>
+              <TableCell className="text-right text-muted-foreground">{formatDuration(song.duration)}</TableCell>
+            </TableRow>
+          );
+        })}
+      </TableBody>
+    </Table>
+  );
+}
