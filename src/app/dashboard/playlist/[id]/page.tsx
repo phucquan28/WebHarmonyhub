@@ -5,7 +5,8 @@ import { getPlaylistById, getSongsByIds } from '@/lib/data';
 import { SongList } from '@/components/SongList';
 
 export default function PlaylistPage({ params }: { params: { id: string } }) {
-  const playlist = getPlaylistById(params.id);
+  const { id } = params;
+  const playlist = getPlaylistById(id);
 
   if (!playlist) {
     notFound();
