@@ -1,167 +1,62 @@
-'use client';
+import { playlists, songs, user } from '@/lib/data';
+import { PlaylistCard } from '@/components/PlaylistCard';
+import { SongList } from '@/components/SongList';
+import { Card, CardContent } from '@/components/ui/card';
+import Image from 'next/image';
 
-import { useState } from 'react';
-import Link from 'next/link';
-import { Music2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-  DialogClose,
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+const genres = [
+  { name: 'Country', coverUrl: 'https://picsum.photos/seed/genre1/300/300', hint: 'acoustic guitar' },
+  { name: 'Hip Hop & Rap', coverUrl: 'https://picsum.photos/seed/genre2/300/300', hint: 'dj setup' },
+  { name: 'Folk', coverUrl: 'https://picsum.photos/seed/genre3/300/300', hint: 'bonfire singing' },
+  { name: 'Pop', coverUrl: 'https://picsum.photos/seed/genre4/300/300', hint: 'concert crowd' },
+  { name: 'Soul', coverUrl: 'https://picsum.photos/seed/genre5/300/300', hint: 'vintage microphone' },
+];
 
-export default function LoginPage() {
-  const [isForgotPasswordOpen, setForgotPasswordOpen] = useState(false);
-  const [isSignUpOpen, setSignUpOpen] = useState(false);
+export default function DashboardPage() {
+  const featuredPlaylists = playlists.slice(0, 5);
+  const trendingSongs = songs.sort((a, b) => b.plays - a.plays).slice(0, 5);
 
   return (
-    <>
-      <div className="relative flex min-h-screen w-full flex-col items-center justify-center bg-background">
-        <div className="absolute inset-0 -z-10 h-full w-full bg-background bg-[radial-gradient(hsl(var(--primary))_1px,transparent_1px)] [background-size:16px_16px]"></div>
-        <div className="mb-8 flex items-center gap-2 text-foreground">
-          <Music2 className="h-8 w-8 text-primary" />
-          <h1 className="font-headline text-4xl font-bold">HarmonyHub</h1>
-        </div>
-        <Card className="w-full max-w-sm bg-card/60 backdrop-blur-xl border-white/10">
-          <CardHeader>
-            <CardTitle className="font-headline text-2xl">Đăng nhập</CardTitle>
-            <CardDescription>
-              Nhập email của bạn dưới đây để đăng nhập vào tài khoản của bạn
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="grid gap-4">
-              <div className="grid gap-2">
-                <Label htmlFor="email">Email</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="m@example.com"
-                  required
-                />
-              </div>
-              <div className="grid gap-2">
-                <div className="flex items-center">
-                  <Label htmlFor="password">Mật khẩu</Label>
-                  <Button
-                    variant="link"
-                    className="ml-auto h-auto p-0 text-sm underline"
-                    onClick={() => setForgotPasswordOpen(true)}
-                  >
-                    Quên mật khẩu?
-                  </Button>
-                </div>
-                <Input id="password" type="password" required />
-              </div>
-              <Button asChild type="submit" className="w-full" variant="draw-border">
-                <Link href="/dashboard">Đăng nhập</Link>
-              </Button>
-              <div className="relative w-full p-px">
-                <Button variant="aurora-border" className="w-full">
-                  Đăng nhập với Google
-                </Button>
-              </div>
-            </div>
-            <div className="mt-4 text-center text-sm">
-              Chưa có tài khoản?{' '}
-              <Button
-                variant="link"
-                className="p-0 h-auto text-sm underline"
-                onClick={() => setSignUpOpen(true)}
-              >
-                Đăng ký
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
+    <div className="p-4 sm:p-6">
+      <div className="mb-8">
+        <h1 className="font-headline text-2xl sm:text-3xl font-bold">Chào buổi sáng, {user.displayName}</h1>
+        <p className="text-muted-foreground">Hãy bắt đầu ngày mới với âm nhạc nào.</p>
       </div>
 
-      <Dialog open={isForgotPasswordOpen} onOpenChange={setForgotPasswordOpen}>
-        <DialogContent className="sm:max-w-[425px]">
-          <DialogHeader>
-            <DialogTitle>Quên mật khẩu</DialogTitle>
-            <DialogDescription>
-              Nhập địa chỉ email của bạn. Chúng tôi sẽ gửi cho bạn một liên kết để đặt lại mật khẩu.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="grid gap-4 py-4">
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="reset-email" className="text-right">
-                Email
-              </Label>
-              <Input
-                id="reset-email"
-                type="email"
-                placeholder="m@example.com"
-                className="col-span-3"
-              />
-            </div>
-          </div>
-          <DialogFooter>
-            <DialogClose asChild>
-              <Button type="button" variant="secondary">
-                Hủy
-              </Button>
-            </DialogClose>
-            <Button type="submit">Gửi liên kết</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <div className="mb-8">
+        <h2 className="font-headline text-xl sm:text-2xl font-semibold mb-4">Danh sách phát nổi bật</h2>
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+          {featuredPlaylists.map((playlist) => (
+            <PlaylistCard key={playlist.id} playlist={playlist} />
+          ))}
+        </div>
+      </div>
+      
+      <div className="mb-8">
+        <h2 className="font-headline text-xl sm:text-2xl font-semibold mb-4">Thể loại thịnh hành</h2>
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+          {genres.map((genre) => (
+            <Card key={genre.name} className="group overflow-hidden transition-all duration-300 hover:bg-secondary hover:shadow-md cursor-pointer">
+              <CardContent className="p-0">
+                <Image
+                  src={genre.coverUrl}
+                  alt={genre.name}
+                  width={300}
+                  height={300}
+                  className="aspect-square w-full rounded-md object-cover transition-transform duration-300 group-hover:scale-105"
+                  data-ai-hint={genre.hint}
+                />
+                <h3 className="font-semibold p-3 sm:p-4 text-sm sm:text-base">{genre.name}</h3>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
 
-      <Dialog open={isSignUpOpen} onOpenChange={setSignUpOpen}>
-        <DialogContent className="sm:max-w-[425px]">
-          <DialogHeader>
-            <DialogTitle>Tạo tài khoản</DialogTitle>
-            <DialogDescription>
-              Điền thông tin dưới đây để tạo tài khoản mới.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="grid gap-4 py-4">
-            <div className="grid gap-2">
-              <Label htmlFor="signup-name">Tên</Label>
-              <Input id="signup-name" placeholder="Tên của bạn" required />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="signup-email">Email</Label>
-              <Input
-                id="signup-email"
-                type="email"
-                placeholder="m@example.com"
-                required
-              />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="signup-password">Mật khẩu</Label>
-              <Input id="signup-password" type="password" required />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="signup-confirm-password">Xác nhận mật khẩu</Label>
-              <Input id="signup-confirm-password" type="password" required />
-            </div>
-          </div>
-          <DialogFooter>
-            <DialogClose asChild>
-              <Button type="button" variant="secondary">
-                Hủy
-              </Button>
-            </DialogClose>
-            <Button type="submit">Đăng ký</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </>
+      <div>
+        <h2 className="font-headline text-xl sm:text-2xl font-semibold mb-4">Thịnh hành</h2>
+        <SongList songs={trendingSongs} />
+      </div>
+    </div>
   );
 }

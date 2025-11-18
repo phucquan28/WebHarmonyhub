@@ -26,7 +26,7 @@ export function PlaylistCard({ playlist }: PlaylistCardProps) {
   };
 
   return (
-    <Link href={`/dashboard/playlist/${playlist.id}`} className="group block">
+    <Link href={`/playlist/${playlist.id}`} className="group block">
       <Card className="overflow-hidden transition-all duration-300 hover:bg-secondary hover:shadow-md">
         <CardContent className="p-4">
           <div className="relative">

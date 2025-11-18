@@ -59,7 +59,7 @@ export function AppSidebar() {
     <>
       <Sidebar variant="inset" collapsible="icon" side="left">
         <SidebarHeader>
-          <Link href="/dashboard" className="flex items-center gap-2">
+          <Link href="/" className="flex items-center gap-2">
             <Music2 className="h-8 w-8 text-primary" />
             <span className="font-headline text-2xl font-bold group-data-[collapsible=icon]:hidden">
               HarmonyHub
@@ -70,7 +70,7 @@ export function AppSidebar() {
           <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton asChild tooltip="Trang chủ">
-                <Link href="/dashboard">
+                <Link href="/">
                   <Home />
                   <span>Trang chủ</span>
                 </Link>
@@ -100,7 +100,7 @@ export function AppSidebar() {
                 {playlists.map((playlist) => (
                   <SidebarMenuItem key={playlist.id}>
                     <SidebarMenuButton asChild size="sm" tooltip={playlist.name}>
-                      <Link href={`/dashboard/playlist/${playlist.id}`}>
+                      <Link href={`/playlist/${playlist.id}`}>
                         <span>{playlist.name}</span>
                       </Link>
                     </SidebarMenuButton>

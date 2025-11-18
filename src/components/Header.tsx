@@ -323,7 +323,7 @@ export function Header() {
           <AlertDialogFooter>
             <AlertDialogCancel>Hủy</AlertDialogCancel>
             <AlertDialogAction asChild>
-              <Link href="/">Đăng xuất</Link>
+              <Link href="/login">Đăng xuất</Link>
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

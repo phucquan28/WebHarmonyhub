@@ -1,6 +1,11 @@
 import type { Metadata } from 'next';
 import { Toaster } from '@/components/ui/toaster';
 import './globals.css';
+import { PlayerProvider } from '@/context/PlayerContext';
+import { Player } from '@/components/Player';
+import { AppSidebar } from '@/components/AppSidebar';
+import { SidebarProvider, SidebarInset } from '@/components/ui/sidebar';
+import { Header } from '@/components/Header';
 
 export const metadata: Metadata = {
   title: 'HarmonyHub',
@@ -27,7 +32,20 @@ export default function RootLayout({
         />
       </head>
       <body className="font-body antialiased">
-        {children}
+        <PlayerProvider>
+          <SidebarProvider>
+            <div className="flex h-screen w-full">
+              <AppSidebar />
+              <div className="flex flex-1 flex-col overflow-hidden">
+                <Header />
+                <main className="flex-1 overflow-y-auto pb-24">
+                  <SidebarInset>{children}</SidebarInset>
+                </main>
+              </div>
+            </div>
+            <Player />
+          </SidebarProvider>
+        </PlayerProvider>
         <Toaster />
       </body>
     </html>
