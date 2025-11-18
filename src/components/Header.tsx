@@ -9,7 +9,6 @@ import {
   User as UserIcon,
   LogOut,
   Settings,
-  Upload,
   Crown,
   Menu,
 } from 'lucide-react';
