@@ -1,13 +1,12 @@
 'use client';
 
-import { useState } from 'react';
 import { Clock, Music2, Play, Headphones, Heart } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import type { Song } from '@/lib/types';
 import { usePlayer } from '@/context/PlayerContext';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
-import { user } from '@/lib/data';
+import { useLikedSongs } from '@/context/LikedSongsContext';
 
 type SongListProps = {
   songs: Song[];
@@ -15,17 +14,11 @@ type SongListProps = {
 
 export function SongList({ songs }: SongListProps) {
   const { playSong, currentSong } = usePlayer();
-  const [likedSongs, setLikedSongs] = useState(new Set(user.favorites));
+  const { likedSongs, toggleLike } = useLikedSongs();
 
-  const toggleLike = (songId: string, e: React.MouseEvent) => {
+  const handleToggleLike = (songId: string, e: React.MouseEvent) => {
     e.stopPropagation(); // Ngăn không cho sự kiện click lan ra TableRow và phát nhạc
-    const newLikedSongs = new Set(likedSongs);
-    if (newLikedSongs.has(songId)) {
-      newLikedSongs.delete(songId);
-    } else {
-      newLikedSongs.add(songId);
-    }
-    setLikedSongs(newLikedSongs);
+    toggleLike(songId);
     // In a real app, you would also update the user's data on the backend here.
   };
 
@@ -44,6 +37,10 @@ export function SongList({ songs }: SongListProps) {
     }
     return plays;
   };
+
+  if (!songs) {
+    return null;
+  }
 
   return (
     <Table>
@@ -116,7 +113,7 @@ export function SongList({ songs }: SongListProps) {
                       'h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity hover:text-primary hover:fill-primary',
                        isLiked && 'opacity-100 text-primary fill-primary'
                     )}
-                    onClick={(e) => toggleLike(song.id, e)}
+                    onClick={(e) => handleToggleLike(song.id, e)}
                   />
                   <span>{formatDuration(song.duration)}</span>
                 </div>

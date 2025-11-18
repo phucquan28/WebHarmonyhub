@@ -14,7 +14,7 @@ import {
   SidebarFooter,
   SidebarSeparator,
 } from '@/components/ui/sidebar';
-import { playlists, songs, user } from '@/lib/data';
+import { playlists, songs } from '@/lib/data';
 import { Home, Library, Plus, Music2 } from 'lucide-react';
 import Link from 'next/link';
 import { LibraryDialog } from './LibraryDialog';
@@ -33,12 +33,14 @@ import { Label } from './ui/label';
 import { Textarea } from './ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { SongList } from './SongList';
+import { useLikedSongs } from '@/context/LikedSongsContext';
 
 export function AppSidebar() {
   const [isLibraryOpen, setLibraryOpen] = useState(false);
   const [isCreatePlaylistOpen, setCreatePlaylistOpen] = useState(false);
   const [isLikedSongsOpen, setLikedSongsOpen] = useState(false);
   const { toast } = useToast();
+  const { likedSongs: likedSongIds } = useLikedSongs();
 
   const handleCreatePlaylist = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -51,7 +53,7 @@ export function AppSidebar() {
     setCreatePlaylistOpen(false);
   };
   
-  const likedSongs = songs.filter(song => user.favorites.includes(song.id));
+  const likedSongs = songs.filter(song => likedSongIds.has(song.id));
 
   return (
     <>
