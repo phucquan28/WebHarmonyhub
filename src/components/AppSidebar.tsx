@@ -14,7 +14,7 @@ import {
   SidebarFooter,
   SidebarSeparator,
 } from '@/components/ui/sidebar';
-import { playlists, songs } from '@/lib/data';
+import { playlists as initialPlaylists, songs } from '@/lib/data';
 import { Home, Library, Plus, Music2, Heart } from 'lucide-react';
 import Link from 'next/link';
 import { LibraryDialog } from './LibraryDialog';
@@ -43,22 +43,35 @@ export function AppSidebar() {
   const [isCreatePlaylistOpen, setCreatePlaylistOpen] = useState(false);
   const [isLikedSongsOpen, setLikedSongsOpen] = useState(false);
   const [selectedSongs, setSelectedSongs] = useState<Set<string>>(new Set());
+  const [playlists, setPlaylists] = useState(initialPlaylists);
   const { toast } = useToast();
   const { likedSongs: likedSongIds } = useLikedSongs();
 
   const handleCreatePlaylist = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
-    const playlistName = formData.get('playlistName');
-    // In a real app, you would use the playlistName, description, and selectedSongs
-    // to create a new playlist in your backend.
-    console.log('Creating playlist with songs:', Array.from(selectedSongs));
+    const playlistName = formData.get('playlistName') as string;
+    const playlistDescription = formData.get('playlistDescription') as string;
+
+    const newPlaylist = {
+      id: `pl-${Date.now()}`,
+      name: playlistName,
+      description: playlistDescription,
+      ownerId: 'user-1',
+      coverUrl: `https://picsum.photos/seed/${Date.now()}/300/300`,
+      songs: Array.from(selectedSongs),
+      color: '#7f8c8d',
+      createdAt: new Date().toISOString(),
+    };
+
+    setPlaylists(prevPlaylists => [...prevPlaylists, newPlaylist]);
+    
     toast({
       title: 'Đã tạo danh sách phát',
       description: `Danh sách phát "${playlistName}" đã được tạo thành công với ${selectedSongs.size} bài hát.`,
     });
     setCreatePlaylistOpen(false);
-    setSelectedSongs(new Set()); // Reset selection
+    setSelectedSongs(new Set());
   };
   
   const handleSongSelection = (songId: string) => {
