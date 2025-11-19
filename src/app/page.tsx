@@ -20,11 +20,6 @@ export default function DashboardPage() {
 
   return (
     <div className="p-4 sm:p-6 space-y-8">
-      <div>
-        <h1 className="font-headline text-2xl sm:text-3xl font-bold">Chào buổi sáng, {user.displayName}</h1>
-        <p className="text-muted-foreground">Hãy bắt đầu ngày mới với âm nhạc nào.</p>
-      </div>
-
       <Card>
           <CardHeader>
               <CardTitle>Bảng Xếp Hạng Thịnh Hành</CardTitle>
