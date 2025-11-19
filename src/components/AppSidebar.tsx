@@ -34,11 +34,15 @@ import { Textarea } from './ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { SongList } from './SongList';
 import { useLikedSongs } from '@/context/LikedSongsContext';
+import { Checkbox } from './ui/checkbox';
+import Image from 'next/image';
+import { ScrollArea } from './ui/scroll-area';
 
 export function AppSidebar() {
   const [isLibraryOpen, setLibraryOpen] = useState(false);
   const [isCreatePlaylistOpen, setCreatePlaylistOpen] = useState(false);
   const [isLikedSongsOpen, setLikedSongsOpen] = useState(false);
+  const [selectedSongs, setSelectedSongs] = useState<Set<string>>(new Set());
   const { toast } = useToast();
   const { likedSongs: likedSongIds } = useLikedSongs();
 
@@ -46,13 +50,29 @@ export function AppSidebar() {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
     const playlistName = formData.get('playlistName');
+    // In a real app, you would use the playlistName, description, and selectedSongs
+    // to create a new playlist in your backend.
+    console.log('Creating playlist with songs:', Array.from(selectedSongs));
     toast({
       title: 'Đã tạo danh sách phát',
-      description: `Danh sách phát "${playlistName}" đã được tạo thành công.`,
+      description: `Danh sách phát "${playlistName}" đã được tạo thành công với ${selectedSongs.size} bài hát.`,
     });
     setCreatePlaylistOpen(false);
+    setSelectedSongs(new Set()); // Reset selection
   };
   
+  const handleSongSelection = (songId: string) => {
+    setSelectedSongs(prev => {
+      const newSelection = new Set(prev);
+      if (newSelection.has(songId)) {
+        newSelection.delete(songId);
+      } else {
+        newSelection.add(songId);
+      }
+      return newSelection;
+    });
+  };
+
   const likedSongs = songs.filter(song => likedSongIds.has(song.id));
 
   return (
@@ -123,14 +143,14 @@ export function AppSidebar() {
       <LibraryDialog open={isLibraryOpen} onOpenChange={setLibraryOpen} />
 
       <Dialog open={isCreatePlaylistOpen} onOpenChange={setCreatePlaylistOpen}>
-        <DialogContent className="sm:max-w-[425px]">
+        <DialogContent className="sm:max-w-xl h-[90vh] flex flex-col">
           <DialogHeader>
             <DialogTitle>Tạo danh sách phát mới</DialogTitle>
             <DialogDescription>
-              Đặt tên và mô tả cho danh sách phát của bạn.
+              Đặt tên, mô tả và chọn bài hát cho danh sách phát của bạn.
             </DialogDescription>
           </DialogHeader>
-          <form onSubmit={handleCreatePlaylist}>
+          <form onSubmit={handleCreatePlaylist} className="flex flex-col flex-1 min-h-0">
             <div className="grid gap-4 py-4">
               <div className="grid gap-2">
                 <Label htmlFor="playlistName">Tên</Label>
@@ -150,7 +170,41 @@ export function AppSidebar() {
                 />
               </div>
             </div>
-            <DialogFooter>
+
+            <div className="flex flex-col flex-1 min-h-0">
+              <Label className="mb-2">Chọn bài hát</Label>
+              <ScrollArea className="flex-1 -mx-6 px-6 border-t border-b">
+                <div className="py-2 space-y-2">
+                  {songs.map(song => (
+                    <div
+                      key={song.id}
+                      className="flex items-center gap-4 p-2 rounded-md hover:bg-muted cursor-pointer"
+                      onClick={() => handleSongSelection(song.id)}
+                    >
+                      <Checkbox
+                        id={`song-${song.id}`}
+                        checked={selectedSongs.has(song.id)}
+                        onCheckedChange={() => handleSongSelection(song.id)}
+                      />
+                      <Image
+                        src={song.coverUrl}
+                        alt={song.title}
+                        width={40}
+                        height={40}
+                        className="h-10 w-10 rounded-md object-cover"
+                        data-ai-hint="album cover"
+                      />
+                      <div className="flex-1">
+                        <p className="font-medium truncate">{song.title}</p>
+                        <p className="text-sm text-muted-foreground truncate">{song.artist}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </ScrollArea>
+            </div>
+            
+            <DialogFooter className="mt-4">
               <DialogClose asChild>
                 <Button type="button" variant="secondary">
                   Hủy
