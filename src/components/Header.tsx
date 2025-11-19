@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   ChevronLeft,
   ChevronRight,
@@ -75,8 +75,24 @@ export function Header() {
   const [isSearchOpen, setSearchOpen] = useState(false);
   const { toast } = useToast();
   const { setTheme } = useTheme();
+  const [placeholder, setPlaceholder] = useState('');
 
   const router = useRouter();
+
+  useEffect(() => {
+    const targetPlaceholder = `Hello, ${user.displayName}`;
+    let currentIndex = 0;
+    const interval = setInterval(() => {
+      if (currentIndex <= targetPlaceholder.length) {
+        setPlaceholder(targetPlaceholder.substring(0, currentIndex));
+        currentIndex++;
+      } else {
+        clearInterval(interval);
+      }
+    }, 150); // Tốc độ gõ chữ
+
+    return () => clearInterval(interval);
+  }, []);
   
   const handleUpgradeClick = (planName: string) => {
     setSelectedPlan(planName);
@@ -117,7 +133,7 @@ export function Header() {
           <div className="relative w-full max-w-md">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
-              placeholder="Bạn muốn nghe gì?"
+              placeholder={placeholder}
               className="pl-10 h-9"
               onFocus={() => setSearchOpen(true)}
               readOnly
