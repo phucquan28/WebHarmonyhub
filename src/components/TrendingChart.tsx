@@ -14,13 +14,13 @@ type TrendingChartProps = {
 
 // Mock data for chart - in a real app, this would come from historical data
 const chartData = [
-  { name: 'T2', song1: 4000, song2: 2400, song3: 2000 },
-  { name: 'T3', song1: 3000, song2: 1398, song3: 2210 },
-  { name: 'T4', song1: 2000, song2: 9800, song3: 2290 },
-  { name: 'T5', song1: 2780, song2: 3908, song3: 2000 },
-  { name: 'T6', song1: 1890, song2: 4800, song3: 2181 },
-  { name: 'T7', song1: 2390, song2: 3800, song3: 2500 },
-  { name: 'CN', song1: 3490, song2: 4300, song3: 2100 },
+    { name: 'T2', song1: 2100, song2: 3200, song3: 1500 },
+    { name: 'T3', song1: 3200, song2: 3000, song3: 2000 },
+    { name: 'T4', song1: 2800, song2: 4500, song3: 1800 },
+    { name: 'T5', song1: 4300, song2: 3800, song3: 3200 },
+    { name: 'T6', song1: 3800, song2: 5200, song3: 2800 },
+    { name: 'T7', song1: 5100, song2: 4800, song3: 4200 },
+    { name: 'CN', song1: 6200, song2: 5800, song3: 5000 },
 ];
 
 export function TrendingChart({ songs }: TrendingChartProps) {
