@@ -14,7 +14,7 @@ import {
   SidebarFooter,
   SidebarSeparator,
 } from '@/components/ui/sidebar';
-import { playlists as initialPlaylists, songs } from '@/lib/data';
+import { songs } from '@/lib/data';
 import { Home, Library, Plus, Music2, Heart } from 'lucide-react';
 import Link from 'next/link';
 import { LibraryDialog } from './LibraryDialog';
@@ -37,13 +37,14 @@ import { useLikedSongs } from '@/context/LikedSongsContext';
 import { Checkbox } from './ui/checkbox';
 import Image from 'next/image';
 import { ScrollArea } from './ui/scroll-area';
+import { usePlaylist } from '@/context/PlaylistContext';
 
 export function AppSidebar() {
   const [isLibraryOpen, setLibraryOpen] = useState(false);
   const [isCreatePlaylistOpen, setCreatePlaylistOpen] = useState(false);
   const [isLikedSongsOpen, setLikedSongsOpen] = useState(false);
   const [selectedSongs, setSelectedSongs] = useState<Set<string>>(new Set());
-  const [playlists, setPlaylists] = useState(initialPlaylists);
+  const { playlists, addPlaylist } = usePlaylist();
   const { toast } = useToast();
   const { likedSongs: likedSongIds } = useLikedSongs();
 
@@ -73,7 +74,7 @@ export function AppSidebar() {
       createdAt: new Date().toISOString(),
     };
 
-    setPlaylists(prevPlaylists => [...prevPlaylists, newPlaylist]);
+    addPlaylist(newPlaylist);
     
     toast({
       title: 'Đã tạo danh sách phát',

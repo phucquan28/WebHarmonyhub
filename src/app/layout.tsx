@@ -8,6 +8,7 @@ import { SidebarProvider, SidebarInset } from '@/components/ui/sidebar';
 import { Header } from '@/components/Header';
 import { LikedSongsProvider } from '@/context/LikedSongsContext';
 import { ThemeProvider } from '@/components/ThemeProvider';
+import { PlaylistProvider } from '@/context/PlaylistContext';
 
 export const metadata: Metadata = {
   title: 'HarmonyHub',
@@ -41,20 +42,22 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <LikedSongsProvider>
-            <PlayerProvider>
-              <SidebarProvider>
-                <div className="flex h-screen w-full">
-                  <AppSidebar />
-                  <div className="flex flex-1 flex-col overflow-hidden">
-                    <Header />
-                    <main className="flex-1 overflow-y-auto pb-24">
-                      <SidebarInset>{children}</SidebarInset>
-                    </main>
+            <PlaylistProvider>
+              <PlayerProvider>
+                <SidebarProvider>
+                  <div className="flex h-screen w-full">
+                    <AppSidebar />
+                    <div className="flex flex-1 flex-col overflow-hidden">
+                      <Header />
+                      <main className="flex-1 overflow-y-auto pb-24">
+                        <SidebarInset>{children}</SidebarInset>
+                      </main>
+                    </div>
                   </div>
-                </div>
-                <Player />
-              </SidebarProvider>
-            </PlayerProvider>
+                  <Player />
+                </SidebarProvider>
+              </PlayerProvider>
+            </PlaylistProvider>
           </LikedSongsProvider>
           <Toaster />
         </ThemeProvider>

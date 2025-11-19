@@ -8,10 +8,11 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { artists, playlists } from '@/lib/data';
+import { artists, playlists as initialPlaylists } from '@/lib/data';
 import { PlaylistCard } from './PlaylistCard';
 import Image from 'next/image';
 import { Card, CardContent } from './ui/card';
+import { usePlaylist } from '@/context/PlaylistContext';
 
 type LibraryDialogProps = {
   open: boolean;
@@ -19,6 +20,7 @@ type LibraryDialogProps = {
 };
 
 export function LibraryDialog({ open, onOpenChange }: LibraryDialogProps) {
+  const { playlists } = usePlaylist();
   const userPlaylists = playlists.filter(p => p.ownerId === 'user-1');
 
   return (
@@ -55,7 +57,7 @@ export function LibraryDialog({ open, onOpenChange }: LibraryDialogProps) {
           </TabsContent>
           <TabsContent value="albums" className="flex-1 overflow-auto mt-4">
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-              {playlists.slice(0, 4).map((playlist) => (
+              {initialPlaylists.slice(0, 4).map((playlist) => (
                 <Card key={playlist.id} className="overflow-hidden">
                   <CardContent className="p-0">
                     <Image
