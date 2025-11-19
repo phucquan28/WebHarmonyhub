@@ -136,16 +136,6 @@ export function Header() {
             <Menu className="h-6 w-6" />
             <span className="sr-only">Chuyển đổi thanh bên</span>
           </Button>
-          <div className="hidden sm:flex items-center gap-2">
-            <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => router.back()}>
-              <ChevronLeft className="h-4 w-4" />
-              <span className="sr-only">Quay lại</span>
-            </Button>
-            <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => router.forward()}>
-              <ChevronRight className="h-4 w-4" />
-              <span className="sr-only">Tiến</span>
-            </Button>
-          </div>
         </div>
 
         <div className="flex-1 flex justify-center px-4">
