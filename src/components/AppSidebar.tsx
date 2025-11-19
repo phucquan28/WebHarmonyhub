@@ -15,7 +15,7 @@ import {
   SidebarSeparator,
 } from '@/components/ui/sidebar';
 import { playlists, songs } from '@/lib/data';
-import { Home, Library, Plus, Music2 } from 'lucide-react';
+import { Home, Library, Plus, Music2, Heart } from 'lucide-react';
 import Link from 'next/link';
 import { LibraryDialog } from './LibraryDialog';
 import {
@@ -82,6 +82,12 @@ export function AppSidebar() {
                 <span>Thư viện</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton tooltip="Bài hát đã thích" onClick={() => setLikedSongsOpen(true)}>
+                <Heart />
+                <span>Bài hát đã thích</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
           </SidebarMenu>
           <SidebarSeparator />
           <SidebarGroup className="p-0">
@@ -111,14 +117,7 @@ export function AppSidebar() {
           </SidebarGroup>
         </SidebarContent>
         <SidebarFooter>
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton size="sm" tooltip="Bài hát đã thích" onClick={() => setLikedSongsOpen(true)}>
-                <div className="h-5 w-5 rounded-sm bg-gradient-to-br from-indigo-500 to-purple-500" />
-                <span>Bài hát đã thích</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
+          {/* Liked Songs moved up */}
         </SidebarFooter>
       </Sidebar>
       <LibraryDialog open={isLibraryOpen} onOpenChange={setLibraryOpen} />
