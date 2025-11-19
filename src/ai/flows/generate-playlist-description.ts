@@ -15,13 +15,13 @@ import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 
 const GeneratePlaylistDescriptionInputSchema = z.object({
-  playlistName: z.string().describe('Tên của danh sách phát.'),
+  playlistName: z.string().describe('The name of the playlist.'),
 });
 
 export type GeneratePlaylistDescriptionInput = z.infer<typeof GeneratePlaylistDescriptionInputSchema>;
 
 const GeneratePlaylistDescriptionOutputSchema = z.object({
-  description: z.string().describe('Một mô tả sáng tạo và hấp dẫn cho danh sách phát.'),
+  description: z.string().describe('A creative and engaging description for the playlist.'),
 });
 
 export type GeneratePlaylistDescriptionOutput = z.infer<typeof GeneratePlaylistDescriptionOutputSchema>;
@@ -36,7 +36,7 @@ const playlistDescriptionPrompt = ai.definePrompt({
   name: 'playlistDescriptionPrompt',
   input: { schema: GeneratePlaylistDescriptionInputSchema },
   output: { schema: GeneratePlaylistDescriptionOutputSchema },
-  prompt: `Tạo một mô tả sáng tạo và hấp dẫn cho danh sách phát có tên "{{{{playlistName}}}}". Mô tả không được dài quá 50 từ.`,
+  prompt: `Generate a creative and engaging description for a playlist named "{{playlistName}}". The description should be no longer than 50 words.`,
 });
 
 const generatePlaylistDescriptionFlow = ai.defineFlow(

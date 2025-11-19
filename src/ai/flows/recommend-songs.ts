@@ -13,18 +13,18 @@ import {z} from 'genkit';
 const RecommendSongsInputSchema = z.object({
   userHistory: z.array(
     z.object({
-      songId: z.string().describe('ID của bài hát đã phát.'),
-      playedAt: z.string().datetime().describe('Dấu thời gian khi bài hát được phát.'),
+      songId: z.string().describe('The ID of the song that was played.'),
+      playedAt: z.string().datetime().describe('The timestamp when the song was played.'),
     })
-  ).optional().describe('Lịch sử nghe của người dùng.'),
-  genres: z.array(z.string()).optional().describe('Thể loại ưa thích của người dùng'),
-  newMusicData: z.string().optional().describe('URI dữ liệu chứa thông tin về nhạc mới phát hành. Định dạng dự kiến: \'data:<mimetype>;base64,<encoded_data>\'.'),
+  ).optional().describe("The user's listening history."),
+  genres: z.array(z.string()).optional().describe("The user's favorite genres."),
+  newMusicData: z.string().optional().describe("A data URI containing information about newly released music. Expected format: 'data:<mimetype>;base64,<encoded_data>'."),
 });
 
 export type RecommendSongsInput = z.infer<typeof RecommendSongsInputSchema>;
 
 const RecommendSongsOutputSchema = z.object({
-  recommendedSongs: z.array(z.string()).describe('Một mảng các ID bài hát được đề xuất.'),
+  recommendedSongs: z.array(z.string()).describe('An array of recommended song IDs.'),
 });
 
 export type RecommendSongsOutput = z.infer<typeof RecommendSongsOutputSchema>;
@@ -35,13 +35,13 @@ export async function recommendSongs(input: RecommendSongsInput): Promise<Recomm
 
 const newMusicTool = ai.defineTool({
   name: 'getNewMusic',
-  description: 'Truy xuất thông tin về nhạc mới phát hành từ một nguồn dữ liệu được cung cấp.',
+  description: 'Retrieves information about newly released music from a provided data source.',
   inputSchema: z.object({
     musicDataUri: z.string().describe(
-      "Một URI dữ liệu phải bao gồm loại MIME và sử dụng mã hóa Base64. Định dạng dự kiến: 'data:<mimetype>;base64,<encoded_data>'."
+      "A data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
     ),
   }),
-  outputSchema: z.array(z.string()).describe('Mảng các bài hát mới.'),
+  outputSchema: z.array(z.string()).describe('An array of new songs.'),
 }, async (input) => {
   // TODO: Implement the actual data extraction from the data URI
   // For now, return an empty array
@@ -54,28 +54,28 @@ const recommendSongsPrompt = ai.definePrompt({
   input: {schema: RecommendSongsInputSchema},
   output: {schema: RecommendSongsOutputSchema},
   tools: [newMusicTool],
-  prompt: `Bạn là một chuyên gia đề xuất âm nhạc. Dựa trên lịch sử nghe và sở thích của người dùng, hãy đề xuất những bài hát họ có thể thích.
+  prompt: `You are a music recommendation expert. Based on the user's listening history and preferences, recommend songs they might like.
 
 {{#if userHistory}}
-Lịch sử người dùng:
+User History:
 {{#each userHistory}}
-- ID bài hát: {{this.songId}}, Phát lúc: {{this.playedAt}}
+- Song ID: {{this.songId}}, Played at: {{this.playedAt}}
 {{/each}}
 {{/if}}
 
 {{#if genres}}
-Thể loại ưa thích: {{genres}}
+Favorite Genres: {{genres}}
 {{/if}}
 
 {{#if newMusicData}}
-Thông tin nhạc mới: {{newMusicData}}
+New Music Info: {{newMusicData}}
 {{/if}}
 
 {{#if newMusicData}}
-Dựa trên dữ liệu nhạc mới, sử dụng công cụ getNewMusic để nâng cao đề xuất.
+Based on the new music data, use the getNewMusic tool to enhance the recommendations.
 {{/if}}
 
-Đề xuất các bài hát dựa trên thông tin này. Chỉ cung cấp một mảng ID bài hát trong đầu ra.
+Recommend songs based on this information. Only provide an array of song IDs in the output.
 `,
 });
 
