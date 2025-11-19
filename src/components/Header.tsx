@@ -82,16 +82,35 @@ export function Header() {
   useEffect(() => {
     const targetPlaceholder = `Hello, ${user.displayName}`;
     let currentIndex = 0;
-    const interval = setInterval(() => {
-      if (currentIndex <= targetPlaceholder.length) {
-        setPlaceholder(targetPlaceholder.substring(0, currentIndex));
-        currentIndex++;
-      } else {
-        clearInterval(interval);
-      }
-    }, 150); // Tốc độ gõ chữ
+    let isDeleting = false;
+    let timeoutId: NodeJS.Timeout;
 
-    return () => clearInterval(interval);
+    const type = () => {
+      const currentText = isDeleting
+        ? targetPlaceholder.substring(0, currentIndex - 1)
+        : targetPlaceholder.substring(0, currentIndex + 1);
+
+      setPlaceholder(currentText);
+
+      if (!isDeleting && currentText === targetPlaceholder) {
+        // Pause at the end
+        isDeleting = true;
+        timeoutId = setTimeout(type, 2000); 
+      } else if (isDeleting && currentText === '') {
+        // Pause when deleted
+        isDeleting = false;
+        currentIndex = 0;
+        timeoutId = setTimeout(type, 500);
+      } else {
+        currentIndex = isDeleting ? currentIndex - 1 : currentIndex + 1;
+        const typingSpeed = isDeleting ? 100 : 150;
+        timeoutId = setTimeout(type, typingSpeed);
+      }
+    };
+    
+    timeoutId = setTimeout(type, 150);
+
+    return () => clearTimeout(timeoutId);
   }, []);
   
   const handleUpgradeClick = (planName: string) => {
