@@ -1,6 +1,5 @@
 import { config } from 'dotenv';
 config();
 
-import '@/ai/flows/generate-playlist-description.ts';
-import '@/ai/flows/recommend-songs.ts';
-import '@/ai/flows/suggest-similar-songs.ts';
+// All AI flows have been removed as they were not being used by any components.
+// You can add new flows here as you create them.
