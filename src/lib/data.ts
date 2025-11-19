@@ -24,6 +24,12 @@ export const songs: Song[] = [
   { id: 'song-12', title: 'Tự Do Trên Xa Lộ', artist: 'Diamond Drive', album: 'Hardwired', genre: 'Rock', duration: 280, coverUrl: 'https://picsum.photos/seed/11/300/300', audioUrl: '/audio/sample-3.mp3', plays: 480987, createdAt: now },
   { id: 'song-13', title: 'Chu Kỳ Mặt Trăng', artist: 'Tiếng Vọng Vũ Trụ', album: 'Biển Xanh Sâu Thẳm', genre: 'Ambient', duration: 310, coverUrl: 'https://picsum.photos/seed/7/300/300', audioUrl: '/audio/sample-1.mp3', plays: 70123, createdAt: now },
   { id: 'song-14', title: 'Hoàng Hôn Neon', artist: 'Nova', album: 'Hồi Ức Thập Niên 80', genre: 'Synthwave', duration: 240, coverUrl: 'https://picsum.photos/seed/5/300/300', audioUrl: '/audio/sample-2.mp3', plays: 280456, createdAt: now },
+  { id: 'song-15', title: 'Echoes in the Void', artist: 'Cosmic Echoes', album: 'Celestial Tides', genre: 'Ambient', duration: 350, coverUrl: 'https://picsum.photos/seed/15/300/300', audioUrl: '/audio/sample-3.mp3', plays: 65432, createdAt: now },
+  { id: 'song-16', title: 'Sakura Dreams', artist: 'Midnight Blossom', album: 'Urban Whispers', genre: 'Lo-fi', duration: 200, coverUrl: 'https://picsum.photos/seed/16/300/300', audioUrl: '/audio/sample-1.mp3', plays: 321987, createdAt: now },
+  { id: 'song-17', title: 'Starlight Runner', artist: 'Nova', album: 'Electrified', genre: 'Pop', duration: 185, coverUrl: 'https://picsum.photos/seed/17/300/300', audioUrl: '/audio/sample-2.mp3', plays: 412345, createdAt: now },
+  { id: 'song-18', title: 'Asphalt Kiss', artist: 'Diamond Drive', album: 'Hardwired', genre: 'Rock', duration: 255, coverUrl: 'https://picsum.photos/seed/11/300/300', audioUrl: '/audio/sample-3.mp3', plays: 495678, createdAt: now },
+  { id: 'song-19', title: 'River of Clouds', artist: 'Cosmic Echoes', album: 'Whispering Woods', genre: 'Ambient', duration: 380, coverUrl: 'https://picsum.photos/seed/19/300/300', audioUrl: '/audio/sample-1.mp3', plays: 95432, createdAt: now },
+  { id: 'song-20', title: 'Midnight Train', artist: 'Midnight Blossom', album: 'Daybreak', genre: 'Lo-fi', duration: 220, coverUrl: 'https://picsum.photos/seed/20/300/300', audioUrl: '/audio/sample-2.mp3', plays: 387654, createdAt: now }
 ];
 
 export const playlists: Playlist[] = [
