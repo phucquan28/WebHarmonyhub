@@ -15,7 +15,7 @@ import {
   SidebarSeparator,
 } from '@/components/ui/sidebar';
 import { playlists, songs } from '@/lib/data';
-import { Home, Library, Plus, Music2, Heart, LineChart } from 'lucide-react';
+import { Home, Library, Plus, Music2, Heart } from 'lucide-react';
 import Link from 'next/link';
 import { LibraryDialog } from './LibraryDialog';
 import {
@@ -73,14 +73,6 @@ export function AppSidebar() {
                 <Link href="/">
                   <Home />
                   <span>Trang chủ</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-             <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip="Bảng Xếp Hạng">
-                <Link href="/chart">
-                  <LineChart />
-                  <span>Bảng Xếp Hạng</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>

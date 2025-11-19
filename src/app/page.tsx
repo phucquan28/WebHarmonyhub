@@ -1,8 +1,9 @@
 import { playlists, songs, user } from '@/lib/data';
 import { PlaylistCard } from '@/components/PlaylistCard';
 import { SongList } from '@/components/SongList';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import Image from 'next/image';
+import { TrendingChart } from '@/components/TrendingChart';
 
 const genres = [
   { name: 'Country', coverUrl: 'https://picsum.photos/seed/genre1/300/300', hint: 'acoustic guitar' },
@@ -14,7 +15,8 @@ const genres = [
 
 export default function DashboardPage() {
   const featuredPlaylists = playlists.slice(0, 5);
-  const trendingSongs = songs.sort((a, b) => b.plays - a.plays).slice(0, 5);
+  const trendingSongs = songs.sort((a, b) => b.plays - a.plays);
+  const topTrendingSongs = trendingSongs.slice(0, 5);
 
   return (
     <div className="p-4 sm:p-6 space-y-8">
@@ -22,6 +24,16 @@ export default function DashboardPage() {
         <h1 className="font-headline text-2xl sm:text-3xl font-bold">Chào buổi sáng, {user.displayName}</h1>
         <p className="text-muted-foreground">Hãy bắt đầu ngày mới với âm nhạc nào.</p>
       </div>
+
+      <Card>
+          <CardHeader>
+              <CardTitle>Bảng Xếp Hạng Thịnh Hành</CardTitle>
+              <CardDescription>Sự thay đổi lượt nghe của các bài hát hàng đầu trong tuần.</CardDescription>
+          </CardHeader>
+          <CardContent>
+              <TrendingChart songs={trendingSongs.slice(0, 3)} />
+          </CardContent>
+      </Card>
 
       <div className="space-y-4">
          <h2 className="font-headline text-xl sm:text-2xl font-semibold">Danh sách phát nổi bật</h2>
@@ -55,7 +67,7 @@ export default function DashboardPage() {
 
       <div>
         <h2 className="font-headline text-xl sm:text-2xl font-semibold mb-4">Dành cho bạn</h2>
-        <SongList songs={trendingSongs} />
+        <SongList songs={topTrendingSongs} />
       </div>
     </div>
   );
