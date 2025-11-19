@@ -8,6 +8,8 @@ import { playlists as initialPlaylists } from '@/lib/data';
 interface PlaylistContextType {
   playlists: Playlist[];
   addPlaylist: (playlist: Playlist) => void;
+  updatePlaylist: (id: string, updatedPlaylist: Playlist) => void;
+  deletePlaylist: (id: string) => void;
   getPlaylistById: (id: string) => Playlist | undefined;
 }
 
@@ -20,12 +22,22 @@ export const PlaylistProvider = ({ children }: { children: ReactNode }) => {
     setPlaylists(prevPlaylists => [...prevPlaylists, playlist]);
   };
   
+  const updatePlaylist = (id: string, updatedPlaylist: Playlist) => {
+    setPlaylists(prevPlaylists => 
+      prevPlaylists.map(p => (p.id === id ? updatedPlaylist : p))
+    );
+  };
+  
+  const deletePlaylist = (id: string) => {
+    setPlaylists(prevPlaylists => prevPlaylists.filter(p => p.id !== id));
+  };
+  
   const getPlaylistById = (id: string) => {
     return playlists.find(p => p.id === id);
   }
 
   return (
-    <PlaylistContext.Provider value={{ playlists, addPlaylist, getPlaylistById }}>
+    <PlaylistContext.Provider value={{ playlists, addPlaylist, updatePlaylist, deletePlaylist, getPlaylistById }}>
       {children}
     </PlaylistContext.Provider>
   );
