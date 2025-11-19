@@ -179,7 +179,6 @@ export function AppSidebar() {
                     <div
                       key={song.id}
                       className="flex items-center gap-4 p-2 rounded-md hover:bg-muted cursor-pointer"
-                      onClick={() => handleSongSelection(song.id)}
                     >
                       <Checkbox
                         id={`song-${song.id}`}
