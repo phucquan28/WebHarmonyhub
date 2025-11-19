@@ -53,6 +53,15 @@ export function AppSidebar() {
     const playlistName = formData.get('playlistName') as string;
     const playlistDescription = formData.get('playlistDescription') as string;
 
+    if (!playlistName) {
+      toast({
+        variant: 'destructive',
+        title: 'Tên danh sách phát là bắt buộc',
+        description: 'Vui lòng nhập tên cho danh sách phát của bạn.',
+      });
+      return;
+    }
+
     const newPlaylist = {
       id: `pl-${Date.now()}`,
       name: playlistName,
@@ -191,7 +200,7 @@ export function AppSidebar() {
                   {songs.map(song => (
                     <div
                       key={song.id}
-                      className="flex items-center gap-4 p-2 rounded-md hover:bg-muted cursor-pointer"
+                      className="flex items-center gap-4 p-2 rounded-md hover:bg-muted"
                     >
                       <Checkbox
                         id={`song-${song.id}`}
