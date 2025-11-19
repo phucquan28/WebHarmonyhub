@@ -7,6 +7,7 @@ import { AppSidebar } from '@/components/AppSidebar';
 import { SidebarProvider, SidebarInset } from '@/components/ui/sidebar';
 import { Header } from '@/components/Header';
 import { LikedSongsProvider } from '@/context/LikedSongsContext';
+import { ThemeProvider } from '@/components/ThemeProvider';
 
 export const metadata: Metadata = {
   title: 'HarmonyHub',
@@ -19,7 +20,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -33,23 +34,30 @@ export default function RootLayout({
         />
       </head>
       <body className="font-body antialiased">
-        <LikedSongsProvider>
-          <PlayerProvider>
-            <SidebarProvider>
-              <div className="flex h-screen w-full">
-                <AppSidebar />
-                <div className="flex flex-1 flex-col overflow-hidden">
-                  <Header />
-                  <main className="flex-1 overflow-y-auto pb-24">
-                    <SidebarInset>{children}</SidebarInset>
-                  </main>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="dark"
+          enableSystem
+          disableTransitionOnChange
+        >
+          <LikedSongsProvider>
+            <PlayerProvider>
+              <SidebarProvider>
+                <div className="flex h-screen w-full">
+                  <AppSidebar />
+                  <div className="flex flex-1 flex-col overflow-hidden">
+                    <Header />
+                    <main className="flex-1 overflow-y-auto pb-24">
+                      <SidebarInset>{children}</SidebarInset>
+                    </main>
+                  </div>
                 </div>
-              </div>
-              <Player />
-            </SidebarProvider>
-          </PlayerProvider>
-        </LikedSongsProvider>
-        <Toaster />
+                <Player />
+              </SidebarProvider>
+            </PlayerProvider>
+          </LikedSongsProvider>
+          <Toaster />
+        </ThemeProvider>
       </body>
     </html>
   );
