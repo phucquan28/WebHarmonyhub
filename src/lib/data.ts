@@ -41,6 +41,9 @@ export const playlists: Playlist[] = [
   { id: 'pl-6', name: 'Giấc Mơ Synthwave', description: 'Những bản synthwave kinh điển lấy cảm hứng từ thập niên 80.', ownerId: 'user-1', coverUrl: 'https://picsum.photos/seed/5/300/300', songs: ['song-9', 'song-14'], color: '#f39c12', createdAt: now },
   { id: 'pl-7', name: 'Rock Anthems', description: 'Khi bạn cần vặn âm lượng lên mức 11.', ownerId: 'user-1', coverUrl: 'https://picsum.photos/seed/11/300/300', songs: ['song-11', 'song-12'], color: '#e74c3c', createdAt: now },
   { id: 'pl-8', name: 'Lo-fi Đêm Muộn', description: 'Những giai điệu thư giãn để học bài và nghỉ ngơi.', ownerId: 'user-1', coverUrl: 'https://picsum.photos/seed/4/300/300', songs: ['song-3', 'song-4', 'song-8'], color: '#34495e', createdAt: now },
+  { id: 'pl-9', name: 'Tăng Cường Năng Lượng', description: 'Những giai điệu sôi động cho buổi tập luyện của bạn.', ownerId: 'system', coverUrl: 'https://picsum.photos/seed/9/300/300', songs: ['song-5', 'song-11', 'song-17', 'song-18'], color: '#27ae60', createdAt: now },
+  { id: 'pl-10', name: 'Thư Giãn Sâu', description: 'Thư giãn tâm trí và cơ thể với những âm thanh ambient.', ownerId: 'system', coverUrl: 'https://picsum.photos/seed/10/300/300', songs: ['song-1', 'song-7', 'song-10', 'song-15'], color: '#2980b9', createdAt: now },
+  { id: 'pl-11', name: 'Những Bản Hit Mới', description: 'Cập nhật những bài hát mới nhất trên bảng xếp hạng.', ownerId: 'system', coverUrl: 'https://picsum.photos/seed/12/300/300', songs: ['song-16', 'song-17', 'song-18', 'song-19', 'song-20'], color: '#9b59b6', createdAt: now }
 ];
 
 export const user: User = {
