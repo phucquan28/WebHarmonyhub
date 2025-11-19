@@ -87,7 +87,7 @@ export function AppSidebar() {
     }
 
     const newPlaylist: Playlist = {
-      id: `pl-${Date.now()}`,
+      id: `pl-${playlistName.toLowerCase().replace(/\s+/g, '-')}-${Math.random().toString(36).substring(2, 7)}`,
       name: playlistName,
       description: playlistDescription,
       ownerId: 'user-1',
