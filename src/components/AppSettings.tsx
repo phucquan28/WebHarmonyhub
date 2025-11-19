@@ -40,9 +40,9 @@ export function AppSettings({ open, onOpenChange }: AppSettingsProps) {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="auto">Tự động</SelectItem>
-                <SelectItem value="low">Thấp</SelectItem>
-                <SelectItem value="normal">Bình thường</SelectItem>
-                <SelectItem value="high">Cao</SelectItem>
+                <SelectItem value="96">96 kbps</SelectItem>
+                <SelectItem value="128">128 kbps</SelectItem>
+                <SelectItem value="320">320 kbps (Cao nhất)</SelectItem>
               </SelectContent>
             </Select>
           </div>
