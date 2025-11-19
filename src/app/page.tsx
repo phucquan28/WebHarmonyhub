@@ -3,7 +3,6 @@ import { PlaylistCard } from '@/components/PlaylistCard';
 import { SongList } from '@/components/SongList';
 import { Card, CardContent } from '@/components/ui/card';
 import Image from 'next/image';
-import { TrendingChart } from '@/components/TrendingChart';
 
 const genres = [
   { name: 'Country', coverUrl: 'https://picsum.photos/seed/genre1/300/300', hint: 'acoustic guitar' },
@@ -24,16 +23,13 @@ export default function DashboardPage() {
         <p className="text-muted-foreground">Hãy bắt đầu ngày mới với âm nhạc nào.</p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          <div className="space-y-4">
-             <h2 className="font-headline text-xl sm:text-2xl font-semibold">Danh sách phát nổi bật</h2>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-3 gap-4">
-              {featuredPlaylists.slice(0,3).map((playlist) => (
-                <PlaylistCard key={playlist.id} playlist={playlist} />
-              ))}
-            </div>
-          </div>
-         <TrendingChart songs={trendingSongs} />
+      <div className="space-y-4">
+         <h2 className="font-headline text-xl sm:text-2xl font-semibold">Danh sách phát nổi bật</h2>
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+          {featuredPlaylists.map((playlist) => (
+            <PlaylistCard key={playlist.id} playlist={playlist} />
+          ))}
+        </div>
       </div>
       
       <div className="mb-8">
@@ -58,7 +54,7 @@ export default function DashboardPage() {
       </div>
 
       <div>
-        <h2 className="font-headline text-xl sm:text-2xl font-semibold mb-4">Thịnh hành</h2>
+        <h2 className="font-headline text-xl sm:text-2xl font-semibold mb-4">Dành cho bạn</h2>
         <SongList songs={trendingSongs} />
       </div>
     </div>
