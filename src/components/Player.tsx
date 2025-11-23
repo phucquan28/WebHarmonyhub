@@ -12,13 +12,13 @@ import {
   Volume2,
   Volume1,
   VolumeX,
-  Loader2,
 } from 'lucide-react';
 import { usePlayer } from '@/context/PlayerContext';
 import { Slider } from '@/components/ui/slider';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useUser } from '@/firebase';
+import { Skeleton } from './ui/skeleton';
 
 export function Player() {
   const { user, isUserLoading } = useUser();
@@ -87,19 +87,16 @@ export function Player() {
   };
 
   const VolumeIcon = volume === 0 ? VolumeX : volume < 0.5 ? Volume1 : Volume2;
-
-  if (!user && !isUserLoading) return null; // Don't show player if logged out
-  if (!currentSong) {
-    if (isUserLoading) {
-      return (
-        <div className="fixed bottom-0 left-0 right-0 z-50 h-24 border-t bg-background/80 p-2 sm:p-4 backdrop-blur-md flex items-center justify-center">
-          <Loader2 className="h-6 w-6 animate-spin" />
-        </div>
-      );
-    }
-    return null;
+  
+  if (isUserLoading) {
+    return (
+      <div className="fixed bottom-0 left-0 right-0 z-50 h-24 border-t bg-background/80 p-2 sm:p-4 backdrop-blur-md flex items-center justify-center">
+        <Skeleton className="h-full w-full" />
+      </div>
+    );
   }
 
+  if (!user || !currentSong) return null; // Don't show player if logged out or no song
 
   return (
     <div

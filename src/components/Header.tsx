@@ -12,7 +12,6 @@ import {
   CreditCard,
   Sun,
   Moon,
-  Loader2,
 } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -49,7 +48,6 @@ import {
   DialogFooter,
   DialogClose,
 } from '@/components/ui/dialog';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useSidebar } from './ui/sidebar';
 import { UserProfile } from './UserProfile';
@@ -63,6 +61,7 @@ import { Label } from './ui/label';
 import { useAuth, useUser } from '@/firebase';
 import { signOut } from 'firebase/auth';
 import { AuthDialog } from './AuthDialog';
+import { Skeleton } from './ui/skeleton';
 
 export function Header() {
   const { toggleSidebar } = useSidebar();
@@ -84,51 +83,47 @@ export function Header() {
   const [placeholder, setPlaceholder] = useState('Bạn muốn nghe gì?');
 
   useEffect(() => {
-    if (isUserLoading) {
-      setPlaceholder('Đang tải...');
-      return;
-    }
-
-    const greetings = [
-      `Chào, ${user?.displayName || 'bạn'}!`,
-      'Bạn muốn nghe gì hôm nay?',
-      'Tìm kiếm bài hát yêu thích...',
-      'Khám phá playlist mới...',
-    ];
-    let currentIndex = 0;
-    let currentGreetingIndex = 0;
-    let isDeleting = false;
     let timeoutId: NodeJS.Timeout;
 
-    const type = () => {
-      const fullText = greetings[currentGreetingIndex];
-      const currentText = isDeleting
-        ? fullText.substring(0, currentIndex - 1)
-        : fullText.substring(0, currentIndex + 1);
+    if (user) {
+      const greetings = [
+        `Chào, ${user.displayName || 'bạn'}!`,
+        'Bạn muốn nghe gì hôm nay?',
+        'Tìm kiếm bài hát yêu thích...',
+        'Khám phá playlist mới...',
+      ];
+      let currentIndex = 0;
+      let currentGreetingIndex = 0;
+      let isDeleting = false;
+      
+      const type = () => {
+        const fullText = greetings[currentGreetingIndex];
+        const currentText = isDeleting
+          ? fullText.substring(0, currentIndex - 1)
+          : fullText.substring(0, currentIndex + 1);
 
-      setPlaceholder(currentText);
+        setPlaceholder(currentText);
 
-      if (!isDeleting && currentText === fullText) {
-        // Pause at the end of the text
-        isDeleting = true;
-        timeoutId = setTimeout(type, 2000);
-      } else if (isDeleting && currentText === '') {
-        // Finished deleting, move to next greeting
-        isDeleting = false;
-        currentGreetingIndex = (currentGreetingIndex + 1) % greetings.length;
-        timeoutId = setTimeout(type, 500);
-      } else {
-        // Continue typing or deleting
-        currentIndex = isDeleting ? currentIndex - 1 : currentIndex + 1;
-        const typingSpeed = isDeleting ? 75 : 150;
-        timeoutId = setTimeout(type, typingSpeed);
-      }
-    };
-
-    timeoutId = setTimeout(type, 1000); // Initial delay
+        if (!isDeleting && currentText === fullText) {
+          isDeleting = true;
+          timeoutId = setTimeout(type, 2000);
+        } else if (isDeleting && currentText === '') {
+          isDeleting = false;
+          currentGreetingIndex = (currentGreetingIndex + 1) % greetings.length;
+          timeoutId = setTimeout(type, 500);
+        } else {
+          currentIndex = isDeleting ? currentIndex - 1 : currentIndex + 1;
+          const typingSpeed = isDeleting ? 75 : 150;
+          timeoutId = setTimeout(type, typingSpeed);
+        }
+      };
+      timeoutId = setTimeout(type, 1000);
+    } else {
+      setPlaceholder('Bạn muốn nghe gì?');
+    }
 
     return () => clearTimeout(timeoutId);
-  }, [user, isUserLoading]);
+  }, [user]);
   
   const handleUpgradeClick = (planName: string) => {
     setSelectedPlan(planName);
@@ -169,9 +164,7 @@ export function Header() {
   const renderUserMenu = () => {
     if (isUserLoading) {
       return (
-        <Button variant="ghost" size="icon" disabled>
-          <Loader2 className="h-5 w-5 animate-spin" />
-        </Button>
+        <Skeleton className="h-8 w-8 rounded-full" />
       );
     }
 
@@ -443,5 +436,3 @@ export function Header() {
     </>
   );
 }
-
-    
