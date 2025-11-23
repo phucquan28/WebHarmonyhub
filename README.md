@@ -79,14 +79,14 @@ The project follows a clean, organized structure, making it easy to navigate and
 
 ```
 /
-├── public/                 # Static assets (audio files, images)
+├── public/                 # Static assets (images)
 ├── src/
 │   ├── app/                # Next.js App Router: pages and layouts
 │   │   ├── (auth)/         # Route group for auth pages
 │   │   ├── dashboard/      # Protected dashboard routes
 │   │   ├── api/            # API routes
 │   │   └── layout.tsx      # Root layout
-│   │   └── page.tsx        # Landing/Login page
+│   │   └── page.tsx        # Landing page
 │   ├── components/         # Reusable UI components
 │   │   ├── ui/             # ShadCN UI components
 │   │   └── AppSidebar.tsx  # Main application sidebar
@@ -143,29 +143,56 @@ Follow these steps to connect your own Firebase project.
     - **Firestore**: Go to "Firestore Database", create a database, and start in "production mode". You will need to configure security rules.
     - **Storage**: Go to "Storage", get started, and configure your storage bucket.
 
-5.  **Configure Security Rules (Firestore)**:
-    - Go to your Firestore database "Rules" tab and paste the following for basic security (refine for production):
-
+5.  **Configure Security Rules**:
+    - **Firestore**: Go to your Firestore database "Rules" tab and paste the rules from the `firestore.rules` file in this project. This provides a secure-by-default setup.
+    - **Storage**: Go to the "Storage" -> "Rules" tab and update the rules to allow public read access for media files. This allows the app to stream songs and display images. Use the following rule:
     ```
     rules_version = '2';
-    service cloud.firestore {
-      match /databases/{database}/documents {
-        // Users can read/write their own data
-        match /users/{userId} {
-          allow read, write: if request.auth != null && request.auth.uid == userId;
-        }
-        // Logged-in users can read songs, artists, playlists
-        match /{document=**} {
-          allow read: if request.auth != null;
-        }
-        // Allow users to manage their own playlists
-        match /playlists/{playlistId} {
-          allow read: if request.auth != null;
-          allow create, update, delete: if request.auth != null && request.resource.data.ownerId == request.auth.uid;
+    service firebase.storage {
+      match /b/{bucket}/o {
+        // Allow public read access for all files
+        match /{allPaths=**} {
+          allow read;
+          allow write: if request.auth != null; // Optional: Allow authenticated users to write
         }
       }
     }
     ```
+
+---
+## 📌 Adding Your Own Music
+
+To add your own songs to HarmonyHub, follow this two-step process:
+
+### Step 1: Upload Media to Firebase Storage
+
+1.  **Go to Firebase Storage**: In the [Firebase Console](https://console.firebase.google.com/), navigate to the "Storage" section of your project.
+2.  **Organize and Upload**: It's good practice to create folders to organize your files. For example, create an `audio` folder for songs and an `images/covers` folder for album art.
+3.  **Upload Your Files**: Upload your `.mp3` (or other audio format) song file and its corresponding cover image.
+4.  **Get the Download URL**:
+    - After a file uploads, click on it in the Firebase console.
+    - In the right-hand details pane, you'll find a "Download URL". This is the public URL for your file.
+    - **Copy this URL**. You will need it for the next step.
+
+### Step 2: Add Song Data to Firestore
+
+1.  **Go to Firestore Database**: In the Firebase Console, navigate to the "Firestore Database" section.
+2.  **Navigate to the `songs` Collection**: Find and select the `songs` collection from the list.
+3.  **Add a New Document**: Click "Add document" to create a new entry for your song. You can either specify a unique ID or let Firestore auto-generate one.
+4.  **Fill in the Song's Details**: Add the following fields to the document, making sure the field names match exactly:
+    - `title` (string): The song title.
+    - `artist` (string): The artist's name.
+    - `album` (string): The album name.
+    - `genre` (string): The song's genre.
+    - `duration` (number): The song's length in seconds.
+    - `plays` (number): Set this to `0` initially.
+    - `createdAt` (timestamp): The date the song was added.
+    - `audioUrl` (string): **Paste the Download URL** for your audio file from Step 1.
+    - `coverUrl` (string): **Paste the Download URL** for your cover image from Step 1.
+    - `artistId` (string): The ID of the artist (from the `artists` collection).
+    - `id` (string): A unique ID for the song.
+
+Once you save the document, the new song will be available in your HarmonyHub application!
 
 ---
 
@@ -174,7 +201,7 @@ Follow these steps to connect your own Firebase project.
 HarmonyHub uses Firestore with an optimized, scalable data structure.
 
 - **`users/{userId}`**: Stores user profile information.
-- **`songs/{songId}`**: Contains metadata for each song.
+- **`songs/{songId}`**: Contains metadata for each song. The `audioUrl` and `coverUrl` fields are public URLs pointing to files hosted in Firebase Storage.
 - **`playlists/{playlistId}`**: Defines user-created and system-generated playlists.
 - **`artists/{artistId}`**: Stores information about music artists.
 - **`history/{userId}/items/{historyId}`**: (Subcollection) Logs user listening history.
