@@ -79,41 +79,53 @@ export function Header() {
   const [isAuthDialogOpen, setAuthDialogOpen] = useState(false);
   const { toast } = useToast();
   const { setTheme } = useTheme();
-  const [placeholder, setPlaceholder] = useState('Chào buổi sáng');
   const router = useRouter();
 
+  const [placeholder, setPlaceholder] = useState('Bạn muốn nghe gì?');
+
   useEffect(() => {
-    if (isUserLoading || !user) {
-      setPlaceholder('Bạn muốn nghe gì?');
+    if (isUserLoading) {
+      setPlaceholder('Đang tải...');
       return;
-    };
-    const targetPlaceholder = `Chào, ${user.displayName || 'bạn'}`;
+    }
+
+    const greetings = [
+      `Chào, ${user?.displayName || 'bạn'}!`,
+      'Bạn muốn nghe gì hôm nay?',
+      'Tìm kiếm bài hát yêu thích...',
+      'Khám phá playlist mới...',
+    ];
     let currentIndex = 0;
+    let currentGreetingIndex = 0;
     let isDeleting = false;
     let timeoutId: NodeJS.Timeout;
 
     const type = () => {
+      const fullText = greetings[currentGreetingIndex];
       const currentText = isDeleting
-        ? targetPlaceholder.substring(0, currentIndex - 1)
-        : targetPlaceholder.substring(0, currentIndex + 1);
+        ? fullText.substring(0, currentIndex - 1)
+        : fullText.substring(0, currentIndex + 1);
 
       setPlaceholder(currentText);
 
-      if (!isDeleting && currentText === targetPlaceholder) {
+      if (!isDeleting && currentText === fullText) {
+        // Pause at the end of the text
         isDeleting = true;
-        timeoutId = setTimeout(type, 2000); 
+        timeoutId = setTimeout(type, 2000);
       } else if (isDeleting && currentText === '') {
+        // Finished deleting, move to next greeting
         isDeleting = false;
-        currentIndex = 0;
+        currentGreetingIndex = (currentGreetingIndex + 1) % greetings.length;
         timeoutId = setTimeout(type, 500);
       } else {
+        // Continue typing or deleting
         currentIndex = isDeleting ? currentIndex - 1 : currentIndex + 1;
-        const typingSpeed = isDeleting ? 100 : 150;
+        const typingSpeed = isDeleting ? 75 : 150;
         timeoutId = setTimeout(type, typingSpeed);
       }
     };
-    
-    timeoutId = setTimeout(type, 150);
+
+    timeoutId = setTimeout(type, 1000); // Initial delay
 
     return () => clearTimeout(timeoutId);
   }, [user, isUserLoading]);
