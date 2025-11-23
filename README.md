@@ -244,4 +244,3 @@ This app is optimized for deployment on [Firebase Hosting](https://firebase.goog
 - **Offline Mode**: Using service workers to cache songs for offline playback.
 - **Advanced AI Playlists**: Generate entire playlists based on a user's mood, activity, or a simple text prompt.
 - **Social Features**: Share songs and playlists with friends.
-```
