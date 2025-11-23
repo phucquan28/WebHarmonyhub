@@ -84,8 +84,9 @@ export function Header() {
 
   useEffect(() => {
     let timeoutId: NodeJS.Timeout;
-
-    if (user) {
+    
+    // Only run the effect if the user is loaded and exists
+    if (user && !isUserLoading) {
       const greetings = [
         `Chào, ${user.displayName || 'bạn'}!`,
         'Bạn muốn nghe gì hôm nay?',
@@ -123,7 +124,7 @@ export function Header() {
     }
 
     return () => clearTimeout(timeoutId);
-  }, [user]);
+  }, [user, isUserLoading]);
   
   const handleUpgradeClick = (planName: string) => {
     setSelectedPlan(planName);
@@ -143,7 +144,7 @@ export function Header() {
   const handleLogout = async () => {
     try {
       await signOut(auth);
-      router.push('/');
+      router.refresh();
       toast({ title: 'Đã đăng xuất thành công.' });
     } catch (error) {
       console.error("Logout failed:", error);
@@ -168,7 +169,7 @@ export function Header() {
       );
     }
 
-    if (!user) {
+    if (!user || user.isAnonymous) {
       return (
         <Button onClick={() => setAuthDialogOpen(true)}>Đăng nhập</Button>
       );
@@ -422,7 +423,7 @@ export function Header() {
           <AlertDialogHeader>
             <AlertDialogTitle>Bạn có chắc chắn muốn đăng xuất không?</AlertDialogTitle>
             <AlertDialogDescription>
-              Bạn sẽ được chuyển hướng đến trang đăng nhập.
+              Bạn sẽ được làm mới trang.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

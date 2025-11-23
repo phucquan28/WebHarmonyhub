@@ -18,7 +18,7 @@ import {
 } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { useAuth } from '@/firebase';
+import { useAuth, useFirestore } from '@/firebase';
 import { 
   createUserWithEmailAndPassword, 
   signInWithEmailAndPassword,
@@ -29,11 +29,14 @@ import {
   updateProfile
 } from 'firebase/auth';
 import { useToast } from '@/hooks/use-toast';
+import { doc } from 'firebase/firestore';
+import { setDocumentNonBlocking } from '@/firebase';
+import { useRouter } from 'next/navigation';
 
 interface AuthDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onAuthSuccess: () => void;
+  onAuthSuccess?: () => void;
 }
 
 export function AuthDialog({ open, onOpenChange, onAuthSuccess }: AuthDialogProps) {
@@ -42,7 +45,9 @@ export function AuthDialog({ open, onOpenChange, onAuthSuccess }: AuthDialogProp
   const [activeTab, setActiveTab] = useState('login');
 
   const auth = useAuth();
+  const firestore = useFirestore();
   const { toast } = useToast();
+  const router = useRouter();
 
   const handleAuthError = (err: any) => {
     setIsLoading(false);
@@ -63,6 +68,16 @@ export function AuthDialog({ open, onOpenChange, onAuthSuccess }: AuthDialogProp
         setError('Đã có lỗi xảy ra. Vui lòng thử lại.');
     }
   };
+
+  const handleSuccessfulAuth = () => {
+    toast({ title: 'Thành công!', description: 'Chào mừng bạn đến với HarmonyHub.' });
+    if(onAuthSuccess) {
+      onAuthSuccess();
+    } else {
+      onOpenChange(false);
+    }
+    router.refresh(); // Refresh the page to update user state
+  };
   
   const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -74,7 +89,7 @@ export function AuthDialog({ open, onOpenChange, onAuthSuccess }: AuthDialogProp
 
     try {
       await signInWithEmailAndPassword(auth, email, password);
-      onAuthSuccess();
+      handleSuccessfulAuth();
     } catch (err) {
       handleAuthError(err);
     }
@@ -85,8 +100,18 @@ export function AuthDialog({ open, onOpenChange, onAuthSuccess }: AuthDialogProp
     setError(null);
     const provider = new GoogleAuthProvider();
     try {
-      await signInWithPopup(auth, provider);
-      onAuthSuccess();
+      const result = await signInWithPopup(auth, provider);
+      const user = result.user;
+       // Create user profile document if it's a new user
+      const userDocRef = doc(firestore, 'users', user.uid);
+      setDocumentNonBlocking(userDocRef, {
+        id: user.uid,
+        displayName: user.displayName,
+        email: user.email,
+        avatarUrl: user.photoURL,
+        createdAt: new Date().toISOString(),
+      }, { merge: true });
+      handleSuccessfulAuth();
     } catch (err) {
       handleAuthError(err);
     }
@@ -110,10 +135,19 @@ export function AuthDialog({ open, onOpenChange, onAuthSuccess }: AuthDialogProp
 
     try {
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-      if(userCredential.user){
-        await updateProfile(userCredential.user, { displayName: name });
-      }
-      onAuthSuccess();
+      const user = userCredential.user;
+      
+      // Update profile and create user document in Firestore
+      await updateProfile(user, { displayName: name });
+      const userDocRef = doc(firestore, 'users', user.uid);
+      setDocumentNonBlocking(userDocRef, {
+        id: user.uid,
+        displayName: name,
+        email: user.email,
+        createdAt: new Date().toISOString(),
+      }, { merge: false });
+      
+      handleSuccessfulAuth();
     } catch (err) {
       handleAuthError(err);
     }
