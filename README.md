@@ -31,6 +31,48 @@ HarmonyHub is a visually stunning, responsive, and modern music streaming web ap
 
 ---
 
+## 📌 Getting Started & Running Locally
+
+To get the project up and running on your local machine, follow these steps.
+
+### 1. Install Dependencies
+
+First, ensure you have Node.js and npm installed. Then, install the project dependencies:
+
+```bash
+npm install
+```
+
+### 2. Set Up Environment Variables
+
+Follow the "Firebase Setup Guide" below to get your Firebase project credentials and set up your `.env.local` file.
+
+### 3. Run the Development Servers
+
+This project requires two separate terminal processes to run concurrently: one for the Next.js web application and one for the Genkit AI server.
+
+**Terminal 1: Start the Web App**
+
+This command starts the main Next.js development server.
+
+```bash
+npm run dev
+```
+
+Your web app will be available at `http://localhost:9002`.
+
+**Terminal 2: Start the AI Server**
+
+This command starts the Genkit server in watch mode, which handles all AI-related tasks.
+
+```bash
+npm run genkit:watch
+```
+
+The Genkit developer UI will be available at `http://localhost:4000`.
+
+---
+
 ## 📌 Project Structure
 
 The project follows a clean, organized structure, making it easy to navigate and maintain.
