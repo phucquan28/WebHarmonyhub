@@ -1,0 +1,380 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user in the HarmonyHub application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user entity."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The user's display name."
+        },
+        "email": {
+          "type": "string",
+          "description": "The user's email address.",
+          "format": "email"
+        },
+        "avatarUrl": {
+          "type": "string",
+          "description": "URL of the user's avatar image."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the user account was created.",
+          "format": "date-time"
+        },
+        "favoriteSongIds": {
+          "type": "array",
+          "description": "References to Songs. (Relationship: User 1:N Song)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "displayName",
+        "email",
+        "createdAt"
+      ]
+    },
+    "Song": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Song",
+      "type": "object",
+      "description": "Represents a song in the HarmonyHub application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the song entity."
+        },
+        "title": {
+          "type": "string",
+          "description": "The title of the song."
+        },
+        "artist": {
+          "type": "string",
+          "description": "The artist of the song."
+        },
+        "album": {
+          "type": "string",
+          "description": "The album the song belongs to."
+        },
+        "genre": {
+          "type": "string",
+          "description": "The genre of the song."
+        },
+        "duration": {
+          "type": "number",
+          "description": "The duration of the song in seconds."
+        },
+        "coverUrl": {
+          "type": "string",
+          "description": "URL of the song's cover image."
+        },
+        "audioUrl": {
+          "type": "string",
+          "description": "URL of the song's audio file."
+        },
+        "lyrics": {
+          "type": "string",
+          "description": "The lyrics of the song (optional)."
+        },
+        "plays": {
+          "type": "number",
+          "description": "The number of times the song has been played."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the song was added.",
+          "format": "date-time"
+        },
+        "artistId": {
+          "type": "string",
+          "description": "Reference to Artist. (Relationship: Artist 1:N Song)"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "artist",
+        "album",
+        "genre",
+        "duration",
+        "coverUrl",
+        "audioUrl",
+        "plays",
+        "createdAt",
+        "artistId"
+      ]
+    },
+    "Playlist": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Playlist",
+      "type": "object",
+      "description": "Represents a playlist of songs in the HarmonyHub application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the playlist entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the playlist."
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of the playlist."
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Playlist)"
+        },
+        "coverUrl": {
+          "type": "string",
+          "description": "URL of the playlist's cover image."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the playlist was created.",
+          "format": "date-time"
+        },
+        "songIds": {
+          "type": "array",
+          "description": "References to Songs. (Relationship: Playlist N:N Song)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "ownerId",
+        "coverUrl",
+        "createdAt"
+      ]
+    },
+    "Artist": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Artist",
+      "type": "object",
+      "description": "Represents an artist in the HarmonyHub application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the artist entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the artist."
+        },
+        "photoUrl": {
+          "type": "string",
+          "description": "URL of the artist's photo."
+        },
+        "bio": {
+          "type": "string",
+          "description": "A biography of the artist."
+        },
+        "popularSongIds": {
+          "type": "array",
+          "description": "References to Songs. (Relationship: Artist 1:N Song)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "photoUrl",
+        "bio"
+      ]
+    },
+    "HistoryItem": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "HistoryItem",
+      "type": "object",
+      "description": "Represents a song play history item for a user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the history item entity."
+        },
+        "songId": {
+          "type": "string",
+          "description": "Reference to Song. (Relationship: HistoryItem 1:1 Song)"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N HistoryItem)"
+        },
+        "playedAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the song was played.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "songId",
+        "userId",
+        "playedAt"
+      ]
+    },
+    "Category": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Category",
+      "type": "object",
+      "description": "Represents a music category (genre) in the HarmonyHub application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the category entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the category (e.g., Pop, Rock, Hip Hop)."
+        },
+        "bannerUrl": {
+          "type": "string",
+          "description": "URL of the banner image for the category."
+        },
+        "songIds": {
+          "type": "array",
+          "description": "References to Songs. (Relationship: Category N:N Song)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "bannerUrl"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profiles.  The `userId` parameter is the Firebase Authentication UID.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The Firebase Authentication UID of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/songs/{songId}",
+        "definition": {
+          "entityName": "Song",
+          "schema": {
+            "$ref": "#/backend/entities/Song"
+          },
+          "description": "Stores song metadata.",
+          "params": [
+            {
+              "name": "songId",
+              "description": "Unique identifier for the song."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/playlists/{playlistId}",
+        "definition": {
+          "entityName": "Playlist",
+          "schema": {
+            "$ref": "#/backend/entities/Playlist"
+          },
+          "description": "Stores playlists created by users. `ownerId` is implicitly the `userId` from the path.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The Firebase Authentication UID of the user who owns the playlist."
+            },
+            {
+              "name": "playlistId",
+              "description": "Unique identifier for the playlist."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/artists/{artistId}",
+        "definition": {
+          "entityName": "Artist",
+          "schema": {
+            "$ref": "#/backend/entities/Artist"
+          },
+          "description": "Stores artist information.",
+          "params": [
+            {
+              "name": "artistId",
+              "description": "Unique identifier for the artist."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/history/{historyId}",
+        "definition": {
+          "entityName": "HistoryItem",
+          "schema": {
+            "$ref": "#/backend/entities/HistoryItem"
+          },
+          "description": "Stores the song play history for each user.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The Firebase Authentication UID of the user."
+            },
+            {
+              "name": "historyId",
+              "description": "Unique identifier for the history item."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/categories/{categoryId}",
+        "definition": {
+          "entityName": "Category",
+          "schema": {
+            "$ref": "#/backend/entities/Category"
+          },
+          "description": "Stores music categories (genres).",
+          "params": [
+            {
+              "name": "categoryId",
+              "description": "Unique identifier for the category."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure is designed to support a scalable and secure music streaming application, HarmonyHub. It emphasizes authorization independence and simplifies security rules by denormalizing authorization data and segregating data based on access patterns.\n\n**Authorization Independence:**\n\n*   For `playlists`, the `ownerId` is used to determine ownership, and this ID is used in the path itself (`/users/{userId}/playlists/{playlistId}`), ensuring that authorization can be determined solely from the path without needing to read the playlist document. This avoids the need for `get()` calls in security rules, enabling atomic operations.\n\n**Structural Segregation:**\n\n*   User-specific data like playlists and history items are stored in subcollections under the `/users/{userId}` path. This ensures that each user's data is isolated and can be secured using path-based rules (e.g., `match /users/{userId}/{documents=**} { allow read, write: if request.auth.uid == userId; }`).\n*   Global data like `songs`, `artists`, and `categories` are stored in root-level collections. This segregation allows for different security rules to be applied (e.g., `songs` might be readable by all authenticated users).\n\n**QAPs (Rules are not Filters):**\n\n*   The structure allows for secure `list` operations. For example, listing playlists is done under the `/users/{userId}/playlists` collection, where security rules can easily enforce that only the authenticated user can list their playlists without needing to filter the results.\n\n**Invariants:**\n\n*   Ownership is enforced through path-based rules (e.g., `/users/{userId}/playlists/{playlistId}` ensures that the user ID in the path matches the authenticated user ID).\n*   Timestamps (e.g., `createdAt`, `playedAt`) can be enforced in security rules to ensure that they are set correctly upon document creation.\n\nThis structure adheres to the core design principles by:\n\n1.  **Authorization Independence:** Eliminating `get()` calls by denormalizing authorization data into the path.\n2.  **Clarity of Intent:** Making authorization intent explicit through the structure (e.g., user-owned data is under the `/users/{userId}` path).\n3.  **DBAC (No Custom Claims):** Relying solely on `request.auth.uid` for authorization.\n4.  **QAPs (Rules are not Filters):** Supporting secure `list` operations through structural segregation.\n5.  **Invariants:** Enabling the enforcement of data integrity through security rules."
+  }
+}
