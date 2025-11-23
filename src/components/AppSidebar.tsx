@@ -194,7 +194,7 @@ export function AppSidebar() {
       title: 'Đã xóa danh sách phát',
       description: 'Danh sách phát đã được xóa khỏi thư viện của bạn.',
     });
-    router.push('/');
+    router.push('/dashboard');
   };
   
   const renderPlaylistItems = (playlists: Playlist[] | null, isLoading: boolean) => {
@@ -260,7 +260,7 @@ export function AppSidebar() {
     <>
       <Sidebar variant="inset" collapsible="icon" side="left">
         <SidebarHeader>
-          <Link href="/" className="flex items-center gap-2">
+          <Link href="/dashboard" className="flex items-center gap-2">
             <Music2 className="h-8 w-8 text-primary" />
             <span className="font-headline text-2xl font-bold group-data-[collapsible=icon]:hidden">
               HarmonyHub
@@ -271,7 +271,7 @@ export function AppSidebar() {
           <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton asChild tooltip="Trang chủ">
-                <Link href="/">
+                <Link href="/dashboard">
                   <Home />
                   <span>Trang chủ</span>
                 </Link>

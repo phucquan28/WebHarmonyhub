@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
 import Image from 'next/image';
 import { Music2, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -75,7 +74,7 @@ export default function LoginPage() {
 
     try {
       await signInWithEmailAndPassword(auth, email, password);
-      router.push('/');
+      router.push('/dashboard');
       toast({ title: 'Đăng nhập thành công!' });
     } catch (err) {
       handleAuthError(err);
@@ -88,7 +87,7 @@ export default function LoginPage() {
     const provider = new GoogleAuthProvider();
     try {
       await signInWithPopup(auth, provider);
-      router.push('/');
+      router.push('/dashboard');
       toast({ title: 'Đăng nhập thành công!' });
     } catch (err) {
       handleAuthError(err);
@@ -113,9 +112,8 @@ export default function LoginPage() {
 
     try {
       await createUserWithEmailAndPassword(auth, email, password);
-      // We can also update the profile here with the name, but onAuthStateChanged will handle redirection
       setSignUpOpen(false);
-      router.push('/');
+      router.push('/dashboard');
       toast({ title: 'Tạo tài khoản thành công! Chào mừng bạn đến với HarmonyHub.' });
     } catch (err) {
       handleAuthError(err);
