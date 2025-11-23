@@ -21,17 +21,16 @@ const genres = [
 
 export default function DashboardPage() {
   const firestore = useFirestore();
-  const { user } = useUser();
 
   const playlistsQuery = useMemoFirebase(
-    () => (user ? query(collection(firestore, 'playlists'), where('ownerId', '==', 'system'), limit(5)) : null),
-    [firestore, user]
+    () => query(collection(firestore, 'playlists'), where('ownerId', '==', 'system'), limit(5)),
+    [firestore]
   );
   const { data: playlists, isLoading: playlistsLoading } = useCollection(playlistsQuery);
   
   const songsQuery = useMemoFirebase(
-      () => (user ? query(collection(firestore, 'songs'), orderBy('plays', 'desc'), limit(10)) : null),
-      [firestore, user]
+      () => query(collection(firestore, 'songs'), orderBy('plays', 'desc'), limit(10)),
+      [firestore]
   );
   const { data: songs, isLoading: songsLoading } = useCollection(songsQuery);
   

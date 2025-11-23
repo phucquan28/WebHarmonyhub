@@ -1,6 +1,6 @@
 'use client';
 
-import { Clock, Music2, Play, Headphones, Heart } from 'lucide-react';
+import { Clock, Music2, Play, Headphones, Heart, LogIn } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import type { Song } from '@/lib/types';
 import { usePlayer } from '@/context/PlayerContext';
@@ -8,6 +8,11 @@ import { cn } from '@/lib/utils';
 import Image from 'next/image';
 import { useLikedSongs } from '@/context/LikedSongsContext';
 import { Skeleton } from './ui/skeleton';
+import { useUser } from '@/firebase';
+import { useState } from 'react';
+import { AuthDialog } from './AuthDialog';
+import { useRouter } from 'next/navigation';
+import { useToast } from '@/hooks/use-toast';
 
 type SongListProps = {
   songs: Song[];
@@ -16,11 +21,32 @@ type SongListProps = {
 export function SongList({ songs }: SongListProps) {
   const { playSong, currentSong } = usePlayer();
   const { likedSongs, toggleLike, isLoading: isLikedSongsLoading } = useLikedSongs();
+  const { user } = useUser();
+  const [isAuthDialogOpen, setAuthDialogOpen] = useState(false);
+  const [songToLike, setSongToLike] = useState<string | null>(null);
+  const router = useRouter();
+  const { toast } = useToast();
 
   const handleToggleLike = (songId: string, e: React.MouseEvent) => {
     e.stopPropagation();
+    if (!user || user.isAnonymous) {
+      setSongToLike(songId);
+      setAuthDialogOpen(true);
+      return;
+    }
     toggleLike(songId);
   };
+  
+  const handleAuthSuccess = () => {
+    setAuthDialogOpen(false);
+    toast({ title: "Đăng nhập thành công!" });
+    if (songToLike) {
+      toggleLike(songToLike);
+      setSongToLike(null);
+    }
+    router.refresh();
+  };
+
 
   const formatDuration = (seconds: number) => {
     const minutes = Math.floor(seconds / 60);
@@ -47,6 +73,8 @@ export function SongList({ songs }: SongListProps) {
   }
 
   return (
+    <>
+    <AuthDialog open={isAuthDialogOpen} onOpenChange={setAuthDialogOpen} onAuthSuccess={handleAuthSuccess} />
     <Table>
       <TableHeader>
         <TableRow>
@@ -112,11 +140,12 @@ export function SongList({ songs }: SongListProps) {
               </TableCell>
               <TableCell className="text-right text-muted-foreground">
                 <div className="flex items-center justify-end gap-4">
-                  {isLikedSongsLoading ? <Skeleton className="h-4 w-4"/> : (
+                  {isLikedSongsLoading && user && !user.isAnonymous ? <Skeleton className="h-4 w-4"/> : (
                     <Heart
                       className={cn(
-                        'h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity hover:text-primary hover:fill-primary',
-                        isLiked && 'opacity-100 text-primary fill-primary'
+                        'h-4 w-4 text-muted-foreground transition-opacity hover:text-primary hover:fill-primary',
+                        !user || user.isAnonymous ? 'opacity-0 group-hover:opacity-100' : 'opacity-100',
+                        isLiked && 'text-primary fill-primary'
                       )}
                       onClick={(e) => handleToggleLike(song.id, e)}
                     />
@@ -129,5 +158,6 @@ export function SongList({ songs }: SongListProps) {
         })}
       </TableBody>
     </Table>
+    </>
   );
 }

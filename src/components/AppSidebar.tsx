@@ -15,7 +15,7 @@ import {
   SidebarSeparator,
   SidebarMenuAction,
 } from '@/components/ui/sidebar';
-import { Home, Library, Plus, Music2, Heart, MoreHorizontal, Edit, Trash2, Loader2 } from 'lucide-react';
+import { Home, Library, Plus, Music2, Heart, MoreHorizontal, Edit, Trash2, Loader2, LogIn } from 'lucide-react';
 import Link from 'next/link';
 import { LibraryDialog } from './LibraryDialog';
 import {
@@ -60,6 +60,7 @@ import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebas
 import { collection, query, where, orderBy, limit, doc } from 'firebase/firestore';
 import { addDocumentNonBlocking, updateDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase';
 import { Skeleton } from './ui/skeleton';
+import { AuthDialog } from './AuthDialog';
 
 export function AppSidebar() {
   const { user, isUserLoading } = useUser();
@@ -72,33 +73,36 @@ export function AppSidebar() {
   const [playlistToEdit, setPlaylistToEdit] = useState<Playlist | null>(null);
   const [isLikedSongsOpen, setLikedSongsOpen] = useState(false);
   const [selectedSongs, setSelectedSongs] = useState<Set<string>>(new Set());
+  const [isAuthDialogOpen, setAuthDialogOpen] = useState(false);
   
   const { toast } = useToast();
   
   const { likedSongs: likedSongIds, songs: likedSongs, isLoading: likedSongsLoading } = useLikedSongs();
 
   // Fetch all songs for playlist creation/editing - only if user is logged in
-  const allSongsQuery = useMemoFirebase(() => user ? collection(firestore, 'songs') : null, [user, firestore]);
+  const allSongsQuery = useMemoFirebase(() => collection(firestore, 'songs'), [firestore]);
   const { data: allSongs, isLoading: allSongsLoading } = useCollection<Song>(allSongsQuery);
 
   // Fetch user-owned playlists
   const userPlaylistsQuery = useMemoFirebase(() => 
-    user ? query(collection(firestore, 'users', user.uid, 'playlists'), orderBy('createdAt', 'desc')) : null,
+    user && !user.isAnonymous ? query(collection(firestore, 'users', user.uid, 'playlists'), orderBy('createdAt', 'desc')) : null,
     [user, firestore]
   );
   const { data: userPlaylists, isLoading: userPlaylistsLoading } = useCollection<Playlist>(userPlaylistsQuery);
 
   // Fetch system playlists
   const systemPlaylistsQuery = useMemoFirebase(() => 
-    user ? query(collection(firestore, 'playlists'), where('ownerId', '==', 'system'), limit(10)) : null,
-    [firestore, user]
+    query(collection(firestore, 'playlists'), where('ownerId', '==', 'system'), limit(10)),
+    [firestore]
   );
   const { data: systemPlaylists, isLoading: systemPlaylistsLoading } = useCollection<Playlist>(systemPlaylistsQuery);
 
-
   const handleCreatePlaylist = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!user) return;
+    if (!user || user.isAnonymous) {
+        setAuthDialogOpen(true);
+        return;
+    };
 
     const formData = new FormData(event.currentTarget);
     const playlistName = formData.get('playlistName') as string;
@@ -135,7 +139,7 @@ export function AppSidebar() {
 
   const handleEditPlaylist = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!playlistToEdit || !user) return;
+    if (!playlistToEdit || !user || user.isAnonymous) return;
 
     const formData = new FormData(event.currentTarget);
     const playlistName = formData.get('playlistName') as string;
@@ -187,7 +191,7 @@ export function AppSidebar() {
   };
   
   const handleDeletePlaylist = (playlist: Playlist) => {
-    if(!user) return;
+    if(!user || user.isAnonymous) return;
     const playlistRef = doc(firestore, 'users', user.uid, 'playlists', playlist.id);
     deleteDocumentNonBlocking(playlistRef);
     toast({
@@ -196,11 +200,17 @@ export function AppSidebar() {
     });
     router.push('/');
   };
+
+  const handleAuthSuccess = () => {
+    setAuthDialogOpen(false);
+    toast({ title: 'Đăng nhập thành công!' });
+    router.refresh();
+  };
   
-  const renderPlaylistItems = (playlists: Playlist[] | null, isLoading: boolean) => {
+  const renderPlaylistItems = (playlists: Playlist[] | null, isLoading: boolean, isUserPlaylist: boolean) => {
     if (isLoading) {
       return Array.from({ length: 3 }).map((_, i) => (
-        <SidebarMenuItem key={i}>
+        <SidebarMenuItem key={`skl-pl-${i}`}>
           <Skeleton className="h-7 w-full" />
         </SidebarMenuItem>
       ));
@@ -214,7 +224,7 @@ export function AppSidebar() {
             <span>{playlist.name}</span>
           </Link>
         </SidebarMenuButton>
-        {playlist.ownerId !== 'system' && (
+        {isUserPlaylist && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <SidebarMenuAction showOnHover>
@@ -278,13 +288,19 @@ export function AppSidebar() {
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton tooltip="Thư viện" onClick={() => setLibraryOpen(true)}>
+              <SidebarMenuButton tooltip="Thư viện" onClick={() => {
+                  if (!user || user.isAnonymous) { setAuthDialogOpen(true); return; }
+                  setLibraryOpen(true);
+                }}>
                 <Library />
                 <span>Thư viện</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton tooltip="Bài hát đã thích" onClick={() => setLikedSongsOpen(true)}>
+              <SidebarMenuButton tooltip="Bài hát đã thích" onClick={() => {
+                  if (!user || user.isAnonymous) { setAuthDialogOpen(true); return; }
+                  setLikedSongsOpen(true)
+                }}>
                 <Heart />
                 <span>Bài hát đã thích</span>
               </SidebarMenuButton>
@@ -297,18 +313,32 @@ export function AppSidebar() {
               <button
                 className="text-muted-foreground hover:text-foreground disabled:opacity-50"
                 onClick={() => {
+                  if (!user || user.isAnonymous) { setAuthDialogOpen(true); return; }
                   setSelectedSongs(new Set());
                   setCreatePlaylistOpen(true);
                 }}
                 aria-label="Tạo danh sách phát mới"
-                disabled={!user || isUserLoading}
+                disabled={isUserLoading}
               >
                 <Plus className="h-4 w-4" />
               </button>
             </SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu className="max-h-64 overflow-y-auto">
-                {renderPlaylistItems(userPlaylists, userPlaylistsLoading || isUserLoading)}
+                {isUserLoading ? (
+                    Array.from({ length: 3 }).map((_, i) => <SidebarMenuItem key={`skl-upl-${i}`}><Skeleton className="h-7 w-full" /></SidebarMenuItem>)
+                ) : user && !user.isAnonymous ? (
+                    renderPlaylistItems(userPlaylists, userPlaylistsLoading, true)
+                ) : (
+                    <SidebarMenuItem>
+                        <SidebarMenuButton size="sm" className="h-auto text-wrap" onClick={() => setAuthDialogOpen(true)}>
+                            <div className="flex items-center gap-2">
+                                <LogIn className="h-4 w-4 shrink-0"/>
+                                <span>Đăng nhập để tạo playlist</span>
+                            </div>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
+                )}
               </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
@@ -316,7 +346,7 @@ export function AppSidebar() {
             <SidebarGroupLabel>Danh sách phát hệ thống</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu className="max-h-64 overflow-y-auto">
-                {renderPlaylistItems(systemPlaylists, systemPlaylistsLoading)}
+                {renderPlaylistItems(systemPlaylists, systemPlaylistsLoading, false)}
               </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
@@ -325,7 +355,9 @@ export function AppSidebar() {
           {/* Footer content if any */}
         </SidebarFooter>
       </Sidebar>
-      <LibraryDialog open={isLibraryOpen} onOpenChange={setLibraryOpen} />
+      
+      <AuthDialog open={isAuthDialogOpen} onOpenChange={setAuthDialogOpen} onAuthSuccess={handleAuthSuccess} />
+      {user && <LibraryDialog open={isLibraryOpen} onOpenChange={setLibraryOpen} />}
 
       {/* Create Playlist Dialog */}
       <Dialog open={isCreatePlaylistOpen} onOpenChange={setCreatePlaylistOpen}>
@@ -492,7 +524,7 @@ export function AppSidebar() {
         </DialogContent>
       </Dialog>
       
-      <Dialog open={isLikedSongsOpen} onOpenChange={setLikedSongsOpen}>
+      {user && <Dialog open={isLikedSongsOpen} onOpenChange={setLikedSongsOpen}>
         <DialogContent className="max-w-3xl h-[80vh] flex flex-col">
           <DialogHeader>
             <DialogTitle>Bài hát đã thích</DialogTitle>
@@ -504,7 +536,7 @@ export function AppSidebar() {
             {likedSongsLoading ? <Skeleton className="h-full w-full" /> : <SongList songs={likedSongs} />}
           </div>
         </DialogContent>
-      </Dialog>
+      </Dialog>}
     </>
   );
 }

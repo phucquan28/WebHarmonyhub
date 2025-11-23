@@ -20,25 +20,25 @@ export const PlaylistProvider = ({ children }: { children: ReactNode }) => {
   const { user } = useUser();
   const firestore = useFirestore();
 
-  const playlistsQuery = useMemoFirebase(() => 
-    user ? query(collection(firestore, 'users', user.uid, 'playlists')) : null,
+  const userPlaylistsQuery = useMemoFirebase(() => 
+    user && !user.isAnonymous ? query(collection(firestore, 'users', user.uid, 'playlists')) : null,
     [user, firestore]
   );
   
-  const { data: playlists, isLoading } = useCollection<Playlist>(playlistsQuery);
+  const { data: userPlaylists, isLoading: userPlaylistsLoading } = useCollection<Playlist>(userPlaylistsQuery);
   
   const systemPlaylistsQuery = useMemoFirebase(
-    () => user ? query(collection(firestore, 'playlists'), where('ownerId', '==', 'system')) : null,
-    [firestore, user]
+    () => query(collection(firestore, 'playlists'), where('ownerId', '==', 'system')),
+    [firestore]
   );
   
   const { data: systemPlaylists, isLoading: systemPlaylistsLoading } = useCollection<Playlist>(systemPlaylistsQuery);
   
   const allPlaylists = React.useMemo(() => {
-    const userP = playlists || [];
+    const userP = userPlaylists || [];
     const systemP = systemPlaylists || [];
     return [...userP, ...systemP];
-  }, [playlists, systemPlaylists]);
+  }, [userPlaylists, systemPlaylists]);
 
   // The actions are now dummy functions as they are handled directly in components
   // that call Firestore. This context mainly serves as a data provider now.
@@ -50,11 +50,11 @@ export const PlaylistProvider = ({ children }: { children: ReactNode }) => {
     if (ownerId === 'system') {
         return systemPlaylists?.find(p => p.id === id);
     }
-    return playlists?.find(p => p.id === id);
+    return userPlaylists?.find(p => p.id === id);
   }
 
   return (
-    <PlaylistContext.Provider value={{ playlists: allPlaylists, isLoading: isLoading || systemPlaylistsLoading, addPlaylist, updatePlaylist, deletePlaylist, getPlaylistById }}>
+    <PlaylistContext.Provider value={{ playlists: allPlaylists, isLoading: userPlaylistsLoading || systemPlaylistsLoading, addPlaylist, updatePlaylist, deletePlaylist, getPlaylistById }}>
       {children}
     </PlaylistContext.Provider>
   );

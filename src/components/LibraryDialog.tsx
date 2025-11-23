@@ -27,13 +27,13 @@ export function LibraryDialog({ open, onOpenChange }: LibraryDialogProps) {
   const { playlists, isLoading: playlistsLoading } = usePlaylist();
   const firestore = useFirestore();
 
-  const artistsQuery = useMemoFirebase(() => user ? collection(firestore, 'artists') : null, [firestore, user]);
+  const artistsQuery = useMemoFirebase(() => collection(firestore, 'artists'), [firestore]);
   const { data: artists, isLoading: artistsLoading } = useCollection<Artist>(artistsQuery);
 
-  const albumsQuery = useMemoFirebase(() => user ? query(collection(firestore, 'playlists'), where('ownerId', '==', 'system')) : null, [firestore, user]);
+  const albumsQuery = useMemoFirebase(() => query(collection(firestore, 'playlists'), where('ownerId', '==', 'system')), [firestore]);
   const { data: albums, isLoading: albumsLoading } = useCollection<Playlist>(albumsQuery);
 
-  const userPlaylists = playlists?.filter(p => p.ownerId !== 'system') || [];
+  const userPlaylists = playlists?.filter(p => user && p.ownerId === user.uid) || [];
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

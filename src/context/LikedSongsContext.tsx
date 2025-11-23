@@ -20,7 +20,7 @@ export const LikedSongsProvider = ({ children }: { children: ReactNode }) => {
   const firestore = useFirestore();
   
   const userFavoritesQuery = useMemoFirebase(
-    () => user ? query(collection(firestore, 'users'), where('__name__', '==', user.uid)) : null,
+    () => user && !user.isAnonymous ? query(collection(firestore, 'users'), where('__name__', '==', user.uid)) : null,
     [user, firestore]
   );
   
@@ -28,9 +28,10 @@ export const LikedSongsProvider = ({ children }: { children: ReactNode }) => {
   const { data: userData, isLoading: isUserLoading } = useCollection<{ favorites: string[] }>(userFavoritesQuery);
   
   const likedSongsSet = React.useMemo(() => {
+    if (!user || user.isAnonymous) return new Set<string>();
     const currentUserData = userData?.[0];
     return currentUserData ? new Set(currentUserData.favorites) : new Set();
-  }, [userData]);
+  }, [userData, user]);
 
   const likedSongsQuery = useMemoFirebase(() => {
     if (!firestore || likedSongsSet.size === 0) return null;
@@ -41,7 +42,7 @@ export const LikedSongsProvider = ({ children }: { children: ReactNode }) => {
   const { data: likedSongsData, isLoading: isSongsLoading } = useCollection<Song>(likedSongsQuery);
 
   const toggleLike = (songId: string) => {
-    if (!user) return;
+    if (!user || user.isAnonymous) return;
     const userRef = doc(firestore, 'users', user.uid);
     const newLikedSongs = new Set(likedSongsSet);
     

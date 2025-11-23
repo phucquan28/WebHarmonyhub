@@ -1,33 +1,28 @@
 /**
- * Core Philosophy: This ruleset enforces a strict, user-centric security model for the HarmonyHub application.
- * User data (profiles, playlists, history) is private and can only be accessed by the owner. Global, shared data
- * (songs, artists, categories) is publicly readable by any authenticated user, but write access is disabled by
- * default to ensure data integrity, assuming a backend-managed or admin-driven content population strategy.
+ * Core Philosophy: This ruleset enforces a flexible security model for the HarmonyHub application.
+ * It allows public read-only access to shared content (songs, artists, system playlists) for all users,
+ * including anonymous ones, to enable a rich browsing experience before sign-up. User-private data
+ * (custom playlists, listening history, liked songs) remains strictly accessible only to the authenticated owner.
  *
  * Data Structure: The data is organized into two main categories:
- * 1. User-Private Data: All data specific to a user, like playlists and listening history, is nested
- *    within a subcollection under `/users/{userId}`. This structure inherently isolates user data.
- * 2. Public Data: Global content such as songs, artists, and categories are stored in top-level collections,
- *    making them easily queryable by all clients.
+ * 1. User-Private Data: All data specific to a user is nested within a subcollection under `/users/{userId}`.
+ *    This structure inherently isolates user data.
+ * 2. Public Data: Global content such as songs, artists, categories, and system-managed playlists are stored
+ *    in top-level collections, making them easily queryable by all clients.
  *
  * Key Security Decisions:
- * - User Isolation: A user can only access documents within their own `/users/{userId}` data tree.
- * - Public Read, Admin Write: Top-level collections (`/songs`, `/artists`, `/categories`) are readable by any signed-in user.
- *   All write operations are disallowed, creating a secure read-only public data layer. Content must be managed by a trusted backend process.
- * - No User Listing: To protect user privacy, it is not possible to list all documents in the `/users` collection.
- * - Path-Based Security: Authorization relies heavily on the document path, using the `{userId}` wildcard to grant access,
- *   which is more performant and secure than reading document data for auth decisions.
+ * - Public Read on Global Content: Top-level collections are publicly readable (`allow read: if true;`) to allow
+ *   anonymous users to browse the app's catalog. All client-side write operations are disallowed to maintain data integrity.
+ * - Strict User Data Isolation: A user can only access documents within their own `/users/{userId}` data tree.
+ * - No User Listing: To protect user privacy, listing all documents in the `/users` collection is disabled.
+ * - Path-Based Security: Authorization for private data relies heavily on the document path, using the `{userId}`
+ *   wildcard to grant access, which is more performant and secure than reading document data for auth decisions.
  *
  * Denormalization for Authorization:
  * The data model is designed for efficient rules. For user-owned subcollections like `playlists` and `history`,
  * an ownership field (`ownerId` or `userId`) is denormalized onto the documents. The rules enforce on `create` and
  * `update` that this field is consistent with the `{userId}` from the path, ensuring relational integrity and simple,
  * fast ownership checks.
- *
- * Structural Segregation:
- * The separation of user-private data into `/users/{userId}` subcollections and public data into top-level collections
- * is a core part of the security model. This allows for simple, broad rules to be applied to entire data trees,
- * securing list operations and preventing accidental data leakage.
  */
 rules_version = '2';
 service cloud.firestore {
@@ -91,51 +86,56 @@ service cloud.firestore {
     }
 
     /**
-     * @description Stores global song data. All authenticated users can read song information,
+     * @description Stores global song data. All users (including anonymous) can read song information,
      *   but nobody can write to this collection directly. This ensures data is added via a trusted backend.
      * @path /songs/{songId}
-     * @allow (get) Any authenticated user reading a song document.
+     * @allow (get) Any user (authenticated or anonymous) reading a song document.
      * @deny (create) Any user attempting to create a new song document.
-     * @principle Provides public read access for all signed-in users while protecting data integrity by disallowing all client writes.
+     * @principle Provides public read access for all users while protecting data integrity by disallowing all client writes.
      */
     match /songs/{songId} {
-      allow get: if isSignedIn();
-      allow list: if isSignedIn();
-      allow create: if false;
-      allow update: if false;
-      allow delete: if false;
+      allow get, list: if true;
+      allow create, update, delete: if false;
     }
 
     /**
-     * @description Stores global artist data. All authenticated users can read artist information,
+     * @description Stores global artist data. All users (including anonymous) can read artist information,
      *   but nobody can write to this collection directly.
      * @path /artists/{artistId}
-     * @allow (list) Any authenticated user listing all artists.
+     * @allow (list) Any user (authenticated or anonymous) listing all artists.
      * @deny (update) Any user attempting to update an artist's biography.
-     * @principle Provides public read access for all signed-in users while protecting data integrity by disallowing all client writes.
+     * @principle Provides public read access for all users while protecting data integrity by disallowing all client writes.
      */
     match /artists/{artistId} {
-      allow get: if isSignedIn();
-      allow list: if isSignedIn();
-      allow create: if false;
-      allow update: if false;
-      allow delete: if false;
+      allow get, list: if true;
+      allow create, update, delete: if false;
+    }
+    
+    /**
+     * @description Stores system-managed playlists. All users (including anonymous) can read these,
+     * but cannot modify them.
+     * @path /playlists/{playlistId}
+     * @allow (get) Any user reading a system playlist.
+     * @deny (create) Any client attempting to create a system playlist.
+     * @principle Provides public read access to curated content while protecting it from client modification.
+     */
+    match /playlists/{playlistId} {
+        allow get, list: if true;
+        allow create, update, delete: if false;
     }
 
+
     /**
-     * @description Stores global category data (genres). All authenticated users can read this information,
+     * @description Stores global category data (genres). All users (including anonymous) can read this information,
      *   but nobody can write to this collection directly.
      * @path /categories/{categoryId}
-     * @allow (get) Any authenticated user reading a category document.
+     * @allow (get) Any user reading a category document.
      * @deny (delete) Any user attempting to delete a category.
-     * @principle Provides public read access for all signed-in users while protecting data integrity by disallowing all client writes.
+     * @principle Provides public read access for all users while protecting data integrity by disallowing all client writes.
      */
     match /categories/{categoryId} {
-      allow get: if isSignedIn();
-      allow list: if isSignedIn();
-      allow create: if false;
-      allow update: if false;
-      allow delete: if false;
+      allow get, list: if true;
+      allow create, update, delete: if false;
     }
   }
 }
