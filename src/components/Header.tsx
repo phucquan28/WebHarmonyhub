@@ -62,6 +62,7 @@ import { cn } from '@/lib/utils';
 import { Label } from './ui/label';
 import { useAuth, useUser } from '@/firebase';
 import { signOut } from 'firebase/auth';
+import { AuthDialog } from './AuthDialog';
 
 export function Header() {
   const { toggleSidebar } = useSidebar();
@@ -75,6 +76,7 @@ export function Header() {
   const [isPaymentOpen, setPaymentOpen] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState('');
   const [isSearchOpen, setSearchOpen] = useState(false);
+  const [isAuthDialogOpen, setAuthDialogOpen] = useState(false);
   const { toast } = useToast();
   const { setTheme } = useTheme();
   const [placeholder, setPlaceholder] = useState('Chào buổi sáng');
@@ -134,7 +136,7 @@ export function Header() {
   const handleLogout = async () => {
     try {
       await signOut(auth);
-      router.push('/login');
+      router.push('/');
       toast({ title: 'Đã đăng xuất thành công.' });
     } catch (error) {
       console.error("Logout failed:", error);
@@ -144,6 +146,12 @@ export function Header() {
         description: 'Vui lòng thử lại.'
       });
     }
+  };
+  
+  const onAuthSuccess = () => {
+    setAuthDialogOpen(false);
+    toast({ title: 'Đăng nhập thành công!' });
+    router.refresh();
   };
 
   const renderUserMenu = () => {
@@ -157,9 +165,7 @@ export function Header() {
 
     if (!user) {
       return (
-        <Button asChild>
-          <Link href="/login">Đăng nhập</Link>
-        </Button>
+        <Button onClick={() => setAuthDialogOpen(true)}>Đăng nhập</Button>
       );
     }
     
@@ -283,6 +289,7 @@ export function Header() {
           {renderUserMenu()}
         </div>
       </header>
+      <AuthDialog open={isAuthDialogOpen} onOpenChange={setAuthDialogOpen} onAuthSuccess={onAuthSuccess} />
       {user && <UserProfile open={isProfileOpen} onOpenChange={setProfileOpen} />}
       <AppSettings open={isSettingsOpen} onOpenChange={setSettingsOpen} />
       <SearchDialog open={isSearchOpen} onOpenChange={setSearchOpen} />
