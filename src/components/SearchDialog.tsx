@@ -11,7 +11,7 @@ import {
 import { Input } from './ui/input';
 import { Search } from 'lucide-react';
 import { SongList } from './SongList';
-import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { useFirestore, useCollection, useMemoFirebase, useUser } from '@/firebase';
 import { collection, query } from 'firebase/firestore';
 import type { Song } from '@/lib/types';
 import { Skeleton } from './ui/skeleton';
@@ -23,9 +23,10 @@ type SearchDialogProps = {
 
 export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
   const [searchTerm, setSearchTerm] = useState('');
+  const { user } = useUser();
   const firestore = useFirestore();
 
-  const allSongsQuery = useMemoFirebase(() => collection(firestore, 'songs'), [firestore]);
+  const allSongsQuery = useMemoFirebase(() => user ? collection(firestore, 'songs') : null, [user, firestore]);
   const { data: allSongs, isLoading: songsLoading } = useCollection<Song>(allSongsQuery);
 
   const recentSearches = ['Synthwave', 'Lo-fi beats', 'Rock anthems'];

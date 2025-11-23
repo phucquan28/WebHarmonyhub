@@ -77,8 +77,8 @@ export function AppSidebar() {
   
   const { likedSongs: likedSongIds, songs: likedSongs, isLoading: likedSongsLoading } = useLikedSongs();
 
-  // Fetch all songs for playlist creation/editing
-  const allSongsQuery = useMemoFirebase(() => collection(firestore, 'songs'), [firestore]);
+  // Fetch all songs for playlist creation/editing - only if user is logged in
+  const allSongsQuery = useMemoFirebase(() => user ? collection(firestore, 'songs') : null, [user, firestore]);
   const { data: allSongs, isLoading: allSongsLoading } = useCollection<Song>(allSongsQuery);
 
   // Fetch user-owned playlists
