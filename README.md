@@ -136,7 +136,10 @@ Follow these steps to connect your own Firebase project.
       ```
 
 4.  **Enable Firebase Services**:
-    - **Authentication**: In the Firebase Console, go to "Authentication" -> "Sign-in method" and enable "Email/Password" and "Google".
+    - **Authentication**: 
+      - In the Firebase Console, go to "Authentication" -> "Sign-in method".
+      - Enable the desired providers, such as "Email/Password" and "Google".
+      - **For Google Sign-In**: You will be prompted to set up your OAuth consent screen. Follow the instructions, providing an app name and user support email. For development, you can add `localhost` to the list of authorized domains.
     - **Firestore**: Go to "Firestore Database", create a database, and start in "production mode". You will need to configure security rules.
     - **Storage**: Go to "Storage", get started, and configure your storage bucket.
 
@@ -214,3 +217,4 @@ This app is optimized for deployment on [Firebase Hosting](https://firebase.goog
 - **Offline Mode**: Using service workers to cache songs for offline playback.
 - **Advanced AI Playlists**: Generate entire playlists based on a user's mood, activity, or a simple text prompt.
 - **Social Features**: Share songs and playlists with friends.
+```
