@@ -2,31 +2,51 @@
 
 import Image from 'next/image';
 import { notFound, useParams } from 'next/navigation';
-import { Clock, ListMusic } from 'lucide-react';
-import { getSongsByIds } from '@/lib/data';
+import { Clock, ListMusic, Loader2 } from 'lucide-react';
 import { SongList } from '@/components/SongList';
-import { usePlaylist } from '@/context/PlaylistContext';
-import { useEffect, useState } from 'react';
-import type { Playlist } from '@/lib/types';
+import { useFirestore, useDoc, useCollection, useMemoFirebase } from '@/firebase';
+import type { Playlist, Song } from '@/lib/types';
+import { doc, collection, query, where } from 'firebase/firestore';
 
 export default function PlaylistPage() {
-  const { id } = useParams<{ id: string }>();
-  const { getPlaylistById } = usePlaylist();
-  const [playlist, setPlaylist] = useState<Playlist | undefined>(undefined);
+  const params = useParams();
+  const slug = params.slug;
+  const ownerId = Array.isArray(slug) ? slug[0] : null;
+  const id = Array.isArray(slug) ? slug[1] : null;
 
-  useEffect(() => {
-    const foundPlaylist = getPlaylistById(id);
-    if (!foundPlaylist) {
-      notFound();
+  const firestore = useFirestore();
+
+  const playlistRef = useMemoFirebase(() => {
+    if (!id || !ownerId) return null;
+    if (ownerId === 'system') {
+      return doc(firestore, 'playlists', id);
     }
-    setPlaylist(foundPlaylist);
-  }, [id, getPlaylistById]);
+    return doc(firestore, 'users', ownerId, 'playlists', id);
+  }, [firestore, ownerId, id]);
 
+  const { data: playlist, isLoading: playlistLoading } = useDoc<Playlist>(playlistRef);
+  
+  const songsQuery = useMemoFirebase(() => {
+    if (!playlist || playlist.songs.length === 0) return null;
+    // Firestore 'in' query is limited to 30 items.
+    return query(collection(firestore, 'songs'), where('__name__', 'in', playlist.songs.slice(0, 30)));
+  }, [firestore, playlist]);
+
+  const { data: allSongsInPlaylist, isLoading: songsLoading } = useCollection<Song>(songsQuery);
+
+  if (playlistLoading || songsLoading) {
+    return (
+      <div className="flex h-full items-center justify-center">
+        <Loader2 className="h-12 w-12 animate-spin text-primary" />
+      </div>
+    );
+  }
+  
   if (!playlist) {
-    return null; // Or a loading spinner
+    return notFound();
   }
 
-  const playlistSongs = getSongsByIds(playlist.songs);
+  const playlistSongs = allSongsInPlaylist || [];
   const totalDuration = playlistSongs.reduce((acc, song) => acc + song.duration, 0);
   const totalMinutes = Math.floor(totalDuration / 60);
 
@@ -35,7 +55,7 @@ export default function PlaylistPage() {
       <div
         className="absolute top-0 left-0 w-full h-64 sm:h-80 md:h-96 -z-10"
         style={{
-          background: `linear-gradient(to bottom, ${playlist.color}aa 0%, transparent 100%)`,
+          background: `linear-gradient(to bottom, ${playlist.color || '#7f8c8d'}aa 0%, transparent 100%)`,
         }}
       />
       <div className="p-4 sm:p-6">

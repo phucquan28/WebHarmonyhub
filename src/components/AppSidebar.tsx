@@ -15,8 +15,7 @@ import {
   SidebarSeparator,
   SidebarMenuAction,
 } from '@/components/ui/sidebar';
-import { songs } from '@/lib/data';
-import { Home, Library, Plus, Music2, Heart, MoreHorizontal, Edit, Trash2 } from 'lucide-react';
+import { Home, Library, Plus, Music2, Heart, MoreHorizontal, Edit, Trash2, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import { LibraryDialog } from './LibraryDialog';
 import {
@@ -37,7 +36,6 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import {
   DropdownMenu,
@@ -56,23 +54,52 @@ import { Checkbox } from './ui/checkbox';
 import Image from 'next/image';
 import { ScrollArea } from './ui/scroll-area';
 import { usePlaylist } from '@/context/PlaylistContext';
-import type { Playlist } from '@/lib/types';
+import type { Playlist, Song } from '@/lib/types';
 import { useRouter } from 'next/navigation';
+import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection, query, where, orderBy, limit, doc } from 'firebase/firestore';
+import { addDocumentNonBlocking, updateDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase';
+import { Skeleton } from './ui/skeleton';
 
 export function AppSidebar() {
+  const { user, isUserLoading } = useUser();
+  const firestore = useFirestore();
+  const router = useRouter();
+  
   const [isLibraryOpen, setLibraryOpen] = useState(false);
   const [isCreatePlaylistOpen, setCreatePlaylistOpen] = useState(false);
   const [isEditPlaylistOpen, setEditPlaylistOpen] = useState(false);
   const [playlistToEdit, setPlaylistToEdit] = useState<Playlist | null>(null);
   const [isLikedSongsOpen, setLikedSongsOpen] = useState(false);
   const [selectedSongs, setSelectedSongs] = useState<Set<string>>(new Set());
-  const { playlists, addPlaylist, updatePlaylist, deletePlaylist } = usePlaylist();
+  
   const { toast } = useToast();
-  const { likedSongs: likedSongIds } = useLikedSongs();
-  const router = useRouter();
+  
+  const { likedSongs: likedSongIds, songs: likedSongs, isLoading: likedSongsLoading } = useLikedSongs();
+
+  // Fetch all songs for playlist creation/editing
+  const allSongsQuery = useMemoFirebase(() => collection(firestore, 'songs'), [firestore]);
+  const { data: allSongs, isLoading: allSongsLoading } = useCollection<Song>(allSongsQuery);
+
+  // Fetch user-owned playlists
+  const userPlaylistsQuery = useMemoFirebase(() => 
+    user ? query(collection(firestore, 'users', user.uid, 'playlists'), orderBy('createdAt', 'desc')) : null,
+    [user, firestore]
+  );
+  const { data: userPlaylists, isLoading: userPlaylistsLoading } = useCollection<Playlist>(userPlaylistsQuery);
+
+  // Fetch system playlists
+  const systemPlaylistsQuery = useMemoFirebase(() => 
+    query(collection(firestore, 'playlists'), where('ownerId', '==', 'system'), limit(10)),
+    [firestore]
+  );
+  const { data: systemPlaylists, isLoading: systemPlaylistsLoading } = useCollection<Playlist>(systemPlaylistsQuery);
+
 
   const handleCreatePlaylist = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (!user) return;
+
     const formData = new FormData(event.currentTarget);
     const playlistName = formData.get('playlistName') as string;
     const playlistDescription = formData.get('playlistDescription') as string;
@@ -85,19 +112,18 @@ export function AppSidebar() {
       });
       return;
     }
-
-    const newPlaylist: Playlist = {
-      id: `pl-${playlistName.toLowerCase().replace(/\s+/g, '-')}-${Math.random().toString(36).substring(2, 7)}`,
+    
+    const newPlaylistData = {
       name: playlistName,
       description: playlistDescription,
-      ownerId: 'user-1',
-      coverUrl: `https://picsum.photos/seed/${Date.now()}/300/300`,
+      ownerId: user.uid,
+      coverUrl: `https://picsum.photos/seed/${playlistName.replace(/\s+/g, '-')}-${Date.now()}/300/300`,
       songs: Array.from(selectedSongs),
       color: '#7f8c8d',
       createdAt: new Date().toISOString(),
     };
 
-    addPlaylist(newPlaylist);
+    addDocumentNonBlocking(collection(firestore, 'users', user.uid, 'playlists'), newPlaylistData);
     
     toast({
       title: 'Đã tạo danh sách phát',
@@ -109,7 +135,7 @@ export function AppSidebar() {
 
   const handleEditPlaylist = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!playlistToEdit) return;
+    if (!playlistToEdit || !user) return;
 
     const formData = new FormData(event.currentTarget);
     const playlistName = formData.get('playlistName') as string;
@@ -124,14 +150,14 @@ export function AppSidebar() {
       return;
     }
 
-    const updatedPlaylist: Playlist = {
-      ...playlistToEdit,
+    const updatedPlaylistData = {
       name: playlistName,
       description: playlistDescription,
       songs: Array.from(selectedSongs),
     };
-
-    updatePlaylist(playlistToEdit.id, updatedPlaylist);
+    
+    const playlistRef = doc(firestore, 'users', user.uid, 'playlists', playlistToEdit.id);
+    updateDocumentNonBlocking(playlistRef, updatedPlaylistData);
     
     toast({
       title: 'Đã cập nhật danh sách phát',
@@ -160,18 +186,75 @@ export function AppSidebar() {
     setEditPlaylistOpen(true);
   };
   
-  const handleDeletePlaylist = (playlistId: string) => {
-    deletePlaylist(playlistId);
+  const handleDeletePlaylist = (playlist: Playlist) => {
+    if(!user) return;
+    const playlistRef = doc(firestore, 'users', user.uid, 'playlists', playlist.id);
+    deleteDocumentNonBlocking(playlistRef);
     toast({
       title: 'Đã xóa danh sách phát',
       description: 'Danh sách phát đã được xóa khỏi thư viện của bạn.',
     });
     router.push('/');
   };
+  
+  const renderPlaylistItems = (playlists: Playlist[] | null, isLoading: boolean) => {
+    if (isLoading) {
+      return Array.from({ length: 3 }).map((_, i) => (
+        <SidebarMenuItem key={i}>
+          <Skeleton className="h-7 w-full" />
+        </SidebarMenuItem>
+      ));
+    }
+    if (!playlists) return null;
 
-  const likedSongs = songs.filter(song => likedSongIds.has(song.id));
-  const userPlaylists = playlists.filter(p => p.ownerId === 'user-1');
-  const systemPlaylists = playlists.filter(p => p.ownerId !== 'user-1');
+    return playlists.map((playlist) => (
+      <SidebarMenuItem key={playlist.id}>
+        <SidebarMenuButton asChild size="sm" tooltip={playlist.name}>
+          <Link href={`/playlist/${playlist.ownerId}/${playlist.id}`}>
+            <span>{playlist.name}</span>
+          </Link>
+        </SidebarMenuButton>
+        {playlist.ownerId !== 'system' && (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <SidebarMenuAction showOnHover>
+                <MoreHorizontal />
+              </SidebarMenuAction>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent className="w-40" align="start">
+              <DropdownMenuItem onSelect={() => openEditDialog(playlist)}>
+                <Edit className="mr-2 h-4 w-4" />
+                <span>Sửa</span>
+              </DropdownMenuItem>
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+                     <Trash2 className="mr-2 h-4 w-4" />
+                     <span>Xóa</span>
+                  </DropdownMenuItem>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Bạn có chắc không?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      Hành động này không thể được hoàn tác. Thao tác này sẽ xóa vĩnh viễn danh sách phát của bạn.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Hủy</AlertDialogCancel>
+                    <AlertDialogAction onClick={() => handleDeletePlaylist(playlist)}>
+                      Xóa
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
+      </SidebarMenuItem>
+    ));
+  };
+
 
   return (
     <>
@@ -208,66 +291,24 @@ export function AppSidebar() {
             </SidebarMenuItem>
           </SidebarMenu>
           <SidebarSeparator />
-          <SidebarGroup className="p-0">
+           <SidebarGroup className="p-0">
             <SidebarGroupLabel className="flex items-center justify-between">
               Danh sách phát của bạn
               <button
-                className="text-muted-foreground hover:text-foreground"
+                className="text-muted-foreground hover:text-foreground disabled:opacity-50"
                 onClick={() => {
                   setSelectedSongs(new Set());
                   setCreatePlaylistOpen(true);
                 }}
                 aria-label="Tạo danh sách phát mới"
+                disabled={!user || isUserLoading}
               >
                 <Plus className="h-4 w-4" />
               </button>
             </SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu className="max-h-64 overflow-y-auto">
-                {userPlaylists.map((playlist) => (
-                   <SidebarMenuItem key={playlist.id}>
-                    <SidebarMenuButton asChild size="sm" tooltip={playlist.name}>
-                      <Link href={`/playlist/${playlist.id}`}>
-                        <span>{playlist.name}</span>
-                      </Link>
-                    </SidebarMenuButton>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <SidebarMenuAction showOnHover>
-                          <MoreHorizontal />
-                        </SidebarMenuAction>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent className="w-40" align="start">
-                        <DropdownMenuItem onSelect={() => openEditDialog(playlist)}>
-                          <Edit className="mr-2 h-4 w-4" />
-                          <span>Sửa</span>
-                        </DropdownMenuItem>
-                        <AlertDialog>
-                          <AlertDialogTrigger asChild>
-                            <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
-                               <Trash2 className="mr-2 h-4 w-4" />
-                               <span>Xóa</span>
-                            </DropdownMenuItem>
-                          </AlertDialogTrigger>
-                          <AlertDialogContent>
-                            <AlertDialogHeader>
-                              <AlertDialogTitle>Bạn có chắc không?</AlertDialogTitle>
-                              <AlertDialogDescription>
-                                Hành động này không thể được hoàn tác. Thao tác này sẽ xóa vĩnh viễn danh sách phát của bạn.
-                              </AlertDialogDescription>
-                            </AlertDialogHeader>
-                            <AlertDialogFooter>
-                              <AlertDialogCancel>Hủy</AlertDialogCancel>
-                              <AlertDialogAction onClick={() => handleDeletePlaylist(playlist.id)}>
-                                Xóa
-                              </AlertDialogAction>
-                            </AlertDialogFooter>
-                          </AlertDialogContent>
-                        </AlertDialog>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </SidebarMenuItem>
-                ))}
+                {renderPlaylistItems(userPlaylists, userPlaylistsLoading || isUserLoading)}
               </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
@@ -275,15 +316,7 @@ export function AppSidebar() {
             <SidebarGroupLabel>Danh sách phát hệ thống</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu className="max-h-64 overflow-y-auto">
-                {systemPlaylists.map((playlist) => (
-                  <SidebarMenuItem key={playlist.id}>
-                    <SidebarMenuButton asChild size="sm" tooltip={playlist.name}>
-                      <Link href={`/playlist/${playlist.id}`}>
-                        <span>{playlist.name}</span>
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                ))}
+                {renderPlaylistItems(systemPlaylists, systemPlaylistsLoading)}
               </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
@@ -327,33 +360,39 @@ export function AppSidebar() {
             <div className="flex flex-col flex-1 min-h-0">
               <Label className="mb-2">Chọn bài hát</Label>
               <ScrollArea className="flex-1 -mx-6 px-6 border-t border-b">
-                <div className="py-2 space-y-2">
-                  {songs.map(song => (
-                    <label
-                      key={song.id}
-                      htmlFor={`create-song-${song.id}`}
-                      className="flex items-center gap-4 p-2 rounded-md hover:bg-muted cursor-pointer"
-                    >
-                      <Checkbox
-                        id={`create-song-${song.id}`}
-                        checked={selectedSongs.has(song.id)}
-                        onCheckedChange={() => handleSongSelection(song.id)}
-                      />
-                      <Image
-                        src={song.coverUrl}
-                        alt={song.title}
-                        width={40}
-                        height={40}
-                        className="h-10 w-10 rounded-md object-cover"
-                        data-ai-hint="album cover"
-                      />
-                      <div className="flex-1">
-                        <p className="font-medium truncate">{song.title}</p>
-                        <p className="text-sm text-muted-foreground truncate">{song.artist}</p>
-                      </div>
-                    </label>
-                  ))}
-                </div>
+                {allSongsLoading ? (
+                  <div className="py-2 space-y-2">
+                    {Array.from({length: 10}).map((_, i) => <Skeleton key={i} className="h-12 w-full"/>)}
+                  </div>
+                ) : (
+                  <div className="py-2 space-y-2">
+                    {allSongs?.map(song => (
+                      <label
+                        key={song.id}
+                        htmlFor={`create-song-${song.id}`}
+                        className="flex items-center gap-4 p-2 rounded-md hover:bg-muted cursor-pointer"
+                      >
+                        <Checkbox
+                          id={`create-song-${song.id}`}
+                          checked={selectedSongs.has(song.id)}
+                          onCheckedChange={() => handleSongSelection(song.id)}
+                        />
+                        <Image
+                          src={song.coverUrl}
+                          alt={song.title}
+                          width={40}
+                          height={40}
+                          className="h-10 w-10 rounded-md object-cover"
+                          data-ai-hint="album cover"
+                        />
+                        <div className="flex-1">
+                          <p className="font-medium truncate">{song.title}</p>
+                          <p className="text-sm text-muted-foreground truncate">{song.artist}</p>
+                        </div>
+                      </label>
+                    ))}
+                  </div>
+                )}
               </ScrollArea>
             </div>
             
@@ -404,8 +443,13 @@ export function AppSidebar() {
               <div className="flex flex-col flex-1 min-h-0">
                 <Label className="mb-2">Chọn bài hát</Label>
                 <ScrollArea className="flex-1 -mx-6 px-6 border-t border-b">
+                {allSongsLoading ? (
                   <div className="py-2 space-y-2">
-                    {songs.map(song => (
+                    {Array.from({length: 10}).map((_, i) => <Skeleton key={i} className="h-12 w-full"/>)}
+                  </div>
+                ) : (
+                  <div className="py-2 space-y-2">
+                    {allSongs?.map(song => (
                       <label
                         key={song.id}
                         htmlFor={`edit-song-${song.id}`}
@@ -431,6 +475,7 @@ export function AppSidebar() {
                       </label>
                     ))}
                   </div>
+                  )}
                 </ScrollArea>
               </div>
               
@@ -456,7 +501,7 @@ export function AppSidebar() {
             </DialogDescription>
           </DialogHeader>
           <div className="flex-1 overflow-auto -mx-6 px-6">
-            <SongList songs={likedSongs} />
+            {likedSongsLoading ? <Skeleton className="h-full w-full" /> : <SongList songs={likedSongs} />}
           </div>
         </DialogContent>
       </Dialog>

@@ -7,6 +7,7 @@ import { usePlayer } from '@/context/PlayerContext';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
 import { useLikedSongs } from '@/context/LikedSongsContext';
+import { Skeleton } from './ui/skeleton';
 
 type SongListProps = {
   songs: Song[];
@@ -14,12 +15,11 @@ type SongListProps = {
 
 export function SongList({ songs }: SongListProps) {
   const { playSong, currentSong } = usePlayer();
-  const { likedSongs, toggleLike } = useLikedSongs();
+  const { likedSongs, toggleLike, isLoading: isLikedSongsLoading } = useLikedSongs();
 
   const handleToggleLike = (songId: string, e: React.MouseEvent) => {
-    e.stopPropagation(); // Ngăn không cho sự kiện click lan ra TableRow và phát nhạc
+    e.stopPropagation();
     toggleLike(songId);
-    // In a real app, you would also update the user's data on the backend here.
   };
 
   const formatDuration = (seconds: number) => {
@@ -41,6 +41,10 @@ export function SongList({ songs }: SongListProps) {
   if (!songs) {
     return null;
   }
+  
+  if(songs.length === 0) {
+    return <div className="text-center text-muted-foreground py-8">Không có bài hát nào để hiển thị.</div>
+  }
 
   return (
     <Table>
@@ -58,7 +62,7 @@ export function SongList({ songs }: SongListProps) {
       <TableBody>
         {songs.map((song, index) => {
           const isActive = currentSong?.id === song.id;
-          const isLiked = likedSongs.has(song.id);
+          const isLiked = likedSongs?.has(song.id);
           return (
             <TableRow
               key={song.id}
@@ -108,13 +112,15 @@ export function SongList({ songs }: SongListProps) {
               </TableCell>
               <TableCell className="text-right text-muted-foreground">
                 <div className="flex items-center justify-end gap-4">
-                  <Heart
-                    className={cn(
-                      'h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity hover:text-primary hover:fill-primary',
-                       isLiked && 'opacity-100 text-primary fill-primary'
-                    )}
-                    onClick={(e) => handleToggleLike(song.id, e)}
-                  />
+                  {isLikedSongsLoading ? <Skeleton className="h-4 w-4"/> : (
+                    <Heart
+                      className={cn(
+                        'h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity hover:text-primary hover:fill-primary',
+                        isLiked && 'opacity-100 text-primary fill-primary'
+                      )}
+                      onClick={(e) => handleToggleLike(song.id, e)}
+                    />
+                  )}
                   <span>{formatDuration(song.duration)}</span>
                 </div>
               </TableCell>

@@ -1,9 +1,14 @@
-import { playlists, songs, user } from '@/lib/data';
+'use client';
+
+import { useCollection, useMemoFirebase } from '@/firebase';
 import { PlaylistCard } from '@/components/PlaylistCard';
 import { SongList } from '@/components/SongList';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import Image from 'next/image';
 import { TrendingChart } from '@/components/TrendingChart';
+import { useFirestore } from '@/firebase';
+import { collection, query, where, orderBy, limit } from 'firebase/firestore';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const genres = [
   { name: 'Country', coverUrl: 'https://picsum.photos/seed/genre1/300/300', hint: 'acoustic guitar' },
@@ -14,8 +19,21 @@ const genres = [
 ];
 
 export default function DashboardPage() {
-  const featuredPlaylists = playlists.slice(0, 5);
-  const trendingSongs = songs.sort((a, b) => b.plays - a.plays);
+  const firestore = useFirestore();
+
+  const playlistsQuery = useMemoFirebase(
+    () => query(collection(firestore, 'playlists'), where('ownerId', '==', 'system'), limit(5)),
+    [firestore]
+  );
+  const { data: playlists, isLoading: playlistsLoading } = useCollection(playlistsQuery);
+  
+  const songsQuery = useMemoFirebase(
+      () => query(collection(firestore, 'songs'), orderBy('plays', 'desc'), limit(10)),
+      [firestore]
+  );
+  const { data: songs, isLoading: songsLoading } = useCollection(songsQuery);
+  
+  const trendingSongs = songs || [];
   const topTrendingSongs = trendingSongs.slice(0, 5);
 
   return (
@@ -26,17 +44,33 @@ export default function DashboardPage() {
               <CardDescription>Sự thay đổi lượt nghe của các bài hát hàng đầu trong tuần.</CardDescription>
           </CardHeader>
           <CardContent>
+            {songsLoading ? (
+              <Skeleton className="h-64 w-full" />
+            ) : (
               <TrendingChart songs={trendingSongs.slice(0, 3)} />
+            )}
           </CardContent>
       </Card>
 
       <div className="space-y-4">
          <h2 className="font-headline text-xl sm:text-2xl font-semibold">Danh sách phát nổi bật</h2>
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-          {featuredPlaylists.map((playlist) => (
-            <PlaylistCard key={playlist.id} playlist={playlist} />
-          ))}
-        </div>
+         {playlistsLoading ? (
+           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+             {Array.from({ length: 5 }).map((_, i) => (
+               <div key={i} className="space-y-2">
+                 <Skeleton className="aspect-square w-full" />
+                 <Skeleton className="h-4 w-3/4" />
+                 <Skeleton className="h-4 w-1/2" />
+               </div>
+             ))}
+           </div>
+         ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+            {playlists?.map((playlist) => (
+              <PlaylistCard key={playlist.id} playlist={playlist} />
+            ))}
+          </div>
+         )}
       </div>
       
       <div className="mb-8">
@@ -62,7 +96,7 @@ export default function DashboardPage() {
 
       <div>
         <h2 className="font-headline text-xl sm:text-2xl font-semibold mb-4">Dành cho bạn</h2>
-        <SongList songs={topTrendingSongs} />
+        {songsLoading ? <Skeleton className="h-48 w-full" /> : <SongList songs={topTrendingSongs} />}
       </div>
     </div>
   );

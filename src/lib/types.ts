@@ -40,3 +40,13 @@ export type User = {
   favorites: string[];
   createdAt: string;
 };
+
+// This represents the user document in Firestore
+export type UserProfile = {
+  id: string;
+  displayName: string;
+  email: string;
+  avatarUrl?: string;
+  favorites?: string[]; // array of song IDs
+  createdAt: string;
+};

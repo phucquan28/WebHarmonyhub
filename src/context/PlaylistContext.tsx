@@ -1,43 +1,60 @@
-
-"use client";
+'use client';
 
 import React, { createContext, useContext, useState, ReactNode } from 'react';
 import type { Playlist } from '@/lib/types';
-import { playlists as initialPlaylists } from '@/lib/data';
+import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection, query, where } from 'firebase/firestore';
 
 interface PlaylistContextType {
-  playlists: Playlist[];
+  playlists: Playlist[] | null;
+  isLoading: boolean;
   addPlaylist: (playlist: Playlist) => void;
-  updatePlaylist: (id: string, updatedPlaylist: Playlist) => void;
+  updatePlaylist: (id: string, updatedPlaylist: Partial<Playlist>) => void;
   deletePlaylist: (id: string) => void;
-  getPlaylistById: (id: string) => Playlist | undefined;
+  getPlaylistById: (ownerId: string, id: string) => Playlist | undefined;
 }
 
 const PlaylistContext = createContext<PlaylistContextType | undefined>(undefined);
 
 export const PlaylistProvider = ({ children }: { children: ReactNode }) => {
-  const [playlists, setPlaylists] = useState<Playlist[]>(initialPlaylists);
+  const { user } = useUser();
+  const firestore = useFirestore();
 
-  const addPlaylist = (playlist: Playlist) => {
-    setPlaylists(prevPlaylists => [...prevPlaylists, playlist]);
-  };
+  const playlistsQuery = useMemoFirebase(() => 
+    user ? query(collection(firestore, 'users', user.uid, 'playlists')) : null,
+    [user, firestore]
+  );
   
-  const updatePlaylist = (id: string, updatedPlaylist: Playlist) => {
-    setPlaylists(prevPlaylists => 
-      prevPlaylists.map(p => (p.id === id ? updatedPlaylist : p))
-    );
-  };
+  const { data: playlists, isLoading } = useCollection<Playlist>(playlistsQuery);
   
-  const deletePlaylist = (id: string) => {
-    setPlaylists(prevPlaylists => prevPlaylists.filter(p => p.id !== id));
-  };
+  const systemPlaylistsQuery = useMemoFirebase(
+    () => query(collection(firestore, 'playlists'), where('ownerId', '==', 'system')),
+    [firestore]
+  );
   
-  const getPlaylistById = (id: string) => {
-    return playlists.find(p => p.id === id);
+  const { data: systemPlaylists, isLoading: systemPlaylistsLoading } = useCollection<Playlist>(systemPlaylistsQuery);
+  
+  const allPlaylists = React.useMemo(() => {
+    const userP = playlists || [];
+    const systemP = systemPlaylists || [];
+    return [...userP, ...systemP];
+  }, [playlists, systemPlaylists]);
+
+  // The actions are now dummy functions as they are handled directly in components
+  // that call Firestore. This context mainly serves as a data provider now.
+  const addPlaylist = (playlist: Playlist) => {};
+  const updatePlaylist = (id: string, updatedPlaylist: Partial<Playlist>) => {};
+  const deletePlaylist = (id: string) => {};
+
+  const getPlaylistById = (ownerId: string, id: string) => {
+    if (ownerId === 'system') {
+        return systemPlaylists?.find(p => p.id === id);
+    }
+    return playlists?.find(p => p.id === id);
   }
 
   return (
-    <PlaylistContext.Provider value={{ playlists, addPlaylist, updatePlaylist, deletePlaylist, getPlaylistById }}>
+    <PlaylistContext.Provider value={{ playlists: allPlaylists, isLoading: isLoading || systemPlaylistsLoading, addPlaylist, updatePlaylist, deletePlaylist, getPlaylistById }}>
       {children}
     </PlaylistContext.Provider>
   );

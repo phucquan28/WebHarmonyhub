@@ -2,8 +2,6 @@
 
 import { useState, useEffect } from 'react';
 import {
-  ChevronLeft,
-  ChevronRight,
   Bell,
   User as UserIcon,
   LogOut,
@@ -14,6 +12,7 @@ import {
   CreditCard,
   Sun,
   Moon,
+  Loader2,
 } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -50,7 +49,6 @@ import {
   DialogFooter,
   DialogClose,
 } from '@/components/ui/dialog';
-import { user } from '@/lib/data';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useSidebar } from './ui/sidebar';
@@ -62,9 +60,13 @@ import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from './ui/card';
 import { cn } from '@/lib/utils';
 import { Label } from './ui/label';
+import { useAuth, useUser } from '@/firebase';
+import { signOut } from 'firebase/auth';
 
 export function Header() {
   const { toggleSidebar } = useSidebar();
+  const { user, isUserLoading } = useUser();
+  const auth = useAuth();
   const [isProfileOpen, setProfileOpen] = useState(false);
   const [isSettingsOpen, setSettingsOpen] = useState(false);
   const [isLogoutAlertOpen, setLogoutAlertOpen] = useState(false);
@@ -75,12 +77,15 @@ export function Header() {
   const [isSearchOpen, setSearchOpen] = useState(false);
   const { toast } = useToast();
   const { setTheme } = useTheme();
-  const [placeholder, setPlaceholder] = useState('');
-
+  const [placeholder, setPlaceholder] = useState('Chào buổi sáng');
   const router = useRouter();
 
   useEffect(() => {
-    const targetPlaceholder = `Hello, ${user.displayName}`;
+    if (isUserLoading || !user) {
+      setPlaceholder('Bạn muốn nghe gì?');
+      return;
+    };
+    const targetPlaceholder = `Chào, ${user.displayName || 'bạn'}`;
     let currentIndex = 0;
     let isDeleting = false;
     let timeoutId: NodeJS.Timeout;
@@ -93,11 +98,9 @@ export function Header() {
       setPlaceholder(currentText);
 
       if (!isDeleting && currentText === targetPlaceholder) {
-        // Pause at the end
         isDeleting = true;
         timeoutId = setTimeout(type, 2000); 
       } else if (isDeleting && currentText === '') {
-        // Pause when deleted
         isDeleting = false;
         currentIndex = 0;
         timeoutId = setTimeout(type, 500);
@@ -111,7 +114,7 @@ export function Header() {
     timeoutId = setTimeout(type, 150);
 
     return () => clearTimeout(timeoutId);
-  }, []);
+  }, [user, isUserLoading]);
   
   const handleUpgradeClick = (planName: string) => {
     setSelectedPlan(planName);
@@ -127,6 +130,102 @@ export function Header() {
       description: `Cảm ơn bạn đã nâng cấp lên gói ${selectedPlan}.`,
     });
   };
+
+  const handleLogout = async () => {
+    try {
+      await signOut(auth);
+      router.push('/login');
+      toast({ title: 'Đã đăng xuất thành công.' });
+    } catch (error) {
+      console.error("Logout failed:", error);
+      toast({
+        variant: 'destructive',
+        title: 'Đã xảy ra lỗi khi đăng xuất.',
+        description: 'Vui lòng thử lại.'
+      });
+    }
+  };
+
+  const renderUserMenu = () => {
+    if (isUserLoading) {
+      return (
+        <Button variant="ghost" size="icon" disabled>
+          <Loader2 className="h-5 w-5 animate-spin" />
+        </Button>
+      );
+    }
+
+    if (!user) {
+      return (
+        <Button asChild>
+          <Link href="/login">Đăng nhập</Link>
+        </Button>
+      );
+    }
+    
+    return (
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="ghost" className="relative h-8 w-8 rounded-full">
+            <Avatar className="h-8 w-8">
+              <AvatarImage src={user.photoURL || undefined} alt={user.displayName || 'User'} data-ai-hint="person portrait" />
+              <AvatarFallback>{user.displayName?.charAt(0).toUpperCase() || user.email?.charAt(0).toUpperCase()}</AvatarFallback>
+            </Avatar>
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent className="w-56" align="end" forceMount>
+          <DropdownMenuLabel className="font-normal">
+            <div className="flex flex-col space-y-1">
+              <p className="text-sm font-medium leading-none">{user.displayName}</p>
+              <p className="text-xs leading-none text-muted-foreground">
+                {user.email}
+              </p>
+            </div>
+          </DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          <DropdownMenuGroup>
+            <DropdownMenuItem onSelect={() => setProfileOpen(true)}>
+              <UserIcon className="mr-2 h-4 w-4" />
+              <span>Hồ sơ</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => setUpgradeProOpen(true)}>
+              <Crown className="mr-2 h-4 w-4" />
+              <span>Nâng cấp Pro</span>
+            </DropdownMenuItem>
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger>
+                <Sun className="h-4 w-4 mr-2 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
+                <Moon className="absolute h-4 w-4 mr-2 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+                <span>Chủ đề</span>
+              </DropdownMenuSubTrigger>
+              <DropdownMenuPortal>
+                <DropdownMenuSubContent>
+                  <DropdownMenuItem onClick={() => setTheme('light')}>
+                    Sáng
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setTheme('dark')}>
+                    Tối
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setTheme('system')}>
+                    Hệ thống
+                  </DropdownMenuItem>
+                </DropdownMenuSubContent>
+              </DropdownMenuPortal>
+            </DropdownMenuSub>
+            <DropdownMenuItem onSelect={() => setSettingsOpen(true)}>
+              <Settings className="mr-2 h-4 w-4" />
+              <span>Cài đặt</span>
+            </DropdownMenuItem>
+          </DropdownMenuGroup>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onSelect={() => setLogoutAlertOpen(true)}>
+            <LogOut className="mr-2 h-4 w-4" />
+            <span>Đăng xuất</span>
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    )
+  }
 
   return (
     <>
@@ -181,69 +280,10 @@ export function Header() {
               </DropdownMenuContent>
             </DropdownMenu>
 
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" className="relative h-8 w-8 rounded-full">
-                <Avatar className="h-8 w-8">
-                  <AvatarImage src={user.avatarUrl} alt={user.displayName} data-ai-hint="person portrait" />
-                  <AvatarFallback>{user.displayName.charAt(0)}</AvatarFallback>
-                </Avatar>
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent className="w-56" align="end" forceMount>
-              <DropdownMenuLabel className="font-normal">
-                <div className="flex flex-col space-y-1">
-                  <p className="text-sm font-medium leading-none">{user.displayName}</p>
-                  <p className="text-xs leading-none text-muted-foreground">
-                    {user.email}
-                  </p>
-                </div>
-              </DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuGroup>
-                <DropdownMenuItem onSelect={() => setProfileOpen(true)}>
-                  <UserIcon className="mr-2 h-4 w-4" />
-                  <span>Hồ sơ</span>
-                </DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => setUpgradeProOpen(true)}>
-                  <Crown className="mr-2 h-4 w-4" />
-                  <span>Nâng cấp Pro</span>
-                </DropdownMenuItem>
-                <DropdownMenuSub>
-                  <DropdownMenuSubTrigger>
-                    <Sun className="h-4 w-4 mr-2 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-                    <Moon className="absolute h-4 w-4 mr-2 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
-                    <span>Chủ đề</span>
-                  </DropdownMenuSubTrigger>
-                  <DropdownMenuPortal>
-                    <DropdownMenuSubContent>
-                      <DropdownMenuItem onClick={() => setTheme('light')}>
-                        Sáng
-                      </DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => setTheme('dark')}>
-                        Tối
-                      </DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => setTheme('system')}>
-                        Hệ thống
-                      </DropdownMenuItem>
-                    </DropdownMenuSubContent>
-                  </DropdownMenuPortal>
-                </DropdownMenuSub>
-                <DropdownMenuItem onSelect={() => setSettingsOpen(true)}>
-                  <Settings className="mr-2 h-4 w-4" />
-                  <span>Cài đặt</span>
-                </DropdownMenuItem>
-              </DropdownMenuGroup>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onSelect={() => setLogoutAlertOpen(true)}>
-                <LogOut className="mr-2 h-4 w-4" />
-                <span>Đăng xuất</span>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          {renderUserMenu()}
         </div>
       </header>
-      <UserProfile open={isProfileOpen} onOpenChange={setProfileOpen} />
+      {user && <UserProfile open={isProfileOpen} onOpenChange={setProfileOpen} />}
       <AppSettings open={isSettingsOpen} onOpenChange={setSettingsOpen} />
       <SearchDialog open={isSearchOpen} onOpenChange={setSearchOpen} />
 
@@ -375,8 +415,8 @@ export function Header() {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Hủy</AlertDialogCancel>
-            <AlertDialogAction asChild>
-              <Link href="/login">Đăng xuất</Link>
+            <AlertDialogAction onClick={handleLogout}>
+              Đăng xuất
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

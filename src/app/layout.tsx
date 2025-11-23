@@ -9,6 +9,7 @@ import { Header } from '@/components/Header';
 import { LikedSongsProvider } from '@/context/LikedSongsContext';
 import { ThemeProvider } from '@/components/ThemeProvider';
 import { PlaylistProvider } from '@/context/PlaylistContext';
+import { FirebaseClientProvider } from '@/firebase';
 
 export const metadata: Metadata = {
   title: 'HarmonyHub',
@@ -41,24 +42,26 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <LikedSongsProvider>
-            <PlaylistProvider>
-              <PlayerProvider>
-                <SidebarProvider>
-                  <div className="flex h-screen w-full">
-                    <AppSidebar />
-                    <div className="flex flex-1 flex-col overflow-hidden">
-                      <Header />
-                      <main className="flex-1 overflow-y-auto pb-24">
-                        <SidebarInset>{children}</SidebarInset>
-                      </main>
+          <FirebaseClientProvider>
+            <LikedSongsProvider>
+              <PlaylistProvider>
+                <PlayerProvider>
+                  <SidebarProvider>
+                    <div className="flex h-screen w-full">
+                      <AppSidebar />
+                      <div className="flex flex-1 flex-col overflow-hidden">
+                        <Header />
+                        <main className="flex-1 overflow-y-auto pb-24">
+                          <SidebarInset>{children}</SidebarInset>
+                        </main>
+                      </div>
                     </div>
-                  </div>
-                  <Player />
-                </SidebarProvider>
-              </PlayerProvider>
-            </PlaylistProvider>
-          </LikedSongsProvider>
+                    <Player />
+                  </SidebarProvider>
+                </PlayerProvider>
+              </PlaylistProvider>
+            </LikedSongsProvider>
+          </FirebaseClientProvider>
           <Toaster />
         </ThemeProvider>
       </body>

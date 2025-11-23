@@ -5,9 +5,11 @@ import Link from 'next/link';
 import { Play } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import type { Playlist } from '@/lib/types';
+import type { Playlist, Song } from '@/lib/types';
 import { usePlayer } from '@/context/PlayerContext';
+import { useFirestore } from '@/firebase';
 import { getSongsByIds } from '@/lib/data';
+import { useToast } from '@/hooks/use-toast';
 
 type PlaylistCardProps = {
   playlist: Playlist;
@@ -15,18 +17,38 @@ type PlaylistCardProps = {
 
 export function PlaylistCard({ playlist }: PlaylistCardProps) {
   const { playSong } = usePlayer();
+  const firestore = useFirestore();
+  const { toast } = useToast();
 
-  const handlePlayPlaylist = (e: React.MouseEvent) => {
+  const handlePlayPlaylist = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    const playlistSongs = getSongsByIds(playlist.songs);
+
+    if (!playlist.songs || playlist.songs.length === 0) {
+      toast({
+        variant: 'destructive',
+        title: 'Danh sách phát trống',
+        description: 'Thêm một số bài hát để bắt đầu phát.',
+      });
+      return;
+    }
+
+    const playlistSongs: Song[] = await getSongsByIds(firestore, playlist.songs);
     if (playlistSongs.length > 0) {
       playSong(playlistSongs[0], playlistSongs);
+    } else {
+        toast({
+            variant: 'destructive',
+            title: 'Lỗi tải bài hát',
+            description: 'Không thể tải các bài hát cho danh sách phát này.',
+          });
     }
   };
 
+  const playlistLink = `/playlist/${playlist.ownerId}/${playlist.id}`;
+
   return (
-    <Link href={`/playlist/${playlist.id}`} className="group block">
+    <Link href={playlistLink} className="group block">
       <Card className="overflow-hidden transition-all duration-300 hover:bg-secondary hover:shadow-md">
         <CardContent className="p-4">
           <div className="relative">
