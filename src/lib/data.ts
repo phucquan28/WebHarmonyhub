@@ -10,6 +10,24 @@ export async function getSongs(db: Firestore): Promise<Song[]> {
   const songsCol = collection(db, 'songs');
   const songSnapshot = await getDocs(songsCol);
   const songList = songSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Song));
+  
+  // For demonstration: Add a sample playable song if it doesn't exist in the database
+  const sampleSongExists = songList.some(song => song.id === 'sample-grieg-morning-mood');
+  if (!sampleSongExists) {
+    songList.push({
+      id: 'sample-grieg-morning-mood',
+      title: 'Morning Mood',
+      artist: 'Edvard Grieg',
+      album: 'Peer Gynt Suite No. 1',
+      genre: 'Classical',
+      duration: 238, // 3 minutes 58 seconds
+      coverUrl: 'https://picsum.photos/seed/morning-mood/300/300',
+      audioUrl: 'https://storage.googleapis.com/sde-dev-assets/Morning-Mood-Grieg.mp3',
+      plays: 1872,
+      createdAt: now,
+    });
+  }
+
   return songList;
 }
 
@@ -44,9 +62,36 @@ export async function getSongsByIds(db: Firestore, ids: string[]): Promise<Song[
     if (!ids || ids.length === 0) {
         return [];
     }
+
+    // For demonstration purposes, if the sample song is requested, return it.
+    if (ids.includes('sample-grieg-morning-mood')) {
+      const sampleSong = {
+        id: 'sample-grieg-morning-mood',
+        title: 'Morning Mood',
+        artist: 'Edvard Grieg',
+        album: 'Peer Gynt Suite No. 1',
+        genre: 'Classical',
+        duration: 238,
+        coverUrl: 'https://picsum.photos/seed/morning-mood/300/300',
+        audioUrl: 'https://storage.googleapis.com/sde-dev-assets/Morning-Mood-Grieg.mp3',
+        plays: 1872,
+        createdAt: now,
+      };
+      
+      const firestoreSongs = await getSongsFromFirestore(db, ids.filter(id => id !== 'sample-grieg-morning-mood'));
+      return [sampleSong, ...firestoreSongs];
+    }
+
+    return getSongsFromFirestore(db, ids);
+};
+
+async function getSongsFromFirestore(db: Firestore, ids: string[]): Promise<Song[]> {
+    if (!ids || ids.length === 0) {
+        return [];
+    }
     // Firestore 'in' query is limited to 30 items.
     // For larger arrays, you'd need to batch the requests.
     const songQuery = query(collection(db, 'songs'), where('__name__', 'in', ids.slice(0, 30)));
     const songSnapshot = await getDocs(songQuery);
     return songSnapshot.docs.map(snap => ({ id: snap.id, ...snap.data() } as Song));
-};
+}
