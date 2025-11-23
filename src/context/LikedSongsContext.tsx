@@ -1,7 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, ReactNode } from 'react';
-import type { Song } from '@/lib/types';
+import type { Song, UserProfile } from '@/lib/types';
 import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { doc, collection, query, where } from 'firebase/firestore';
 import { setDocumentNonBlocking } from '@/firebase';
@@ -20,12 +20,12 @@ export const LikedSongsProvider = ({ children }: { children: ReactNode }) => {
   const firestore = useFirestore();
   
   const userFavoritesQuery = useMemoFirebase(
-    () => user && !user.isAnonymous ? query(collection(firestore, 'users'), where('__name__', '==', user.uid)) : null,
+    () => (user && !user.isAnonymous ? query(collection(firestore, 'users'), where('id', '==', user.uid)) : null),
     [user, firestore]
   );
   
   // Fetch the user's document to get the list of favorite song IDs
-  const { data: userData, isLoading: isUserLoading } = useCollection<{ favorites: string[] }>(userFavoritesQuery);
+  const { data: userData, isLoading: isUserLoading } = useCollection<UserProfile>(userFavoritesQuery);
   
   const likedSongsSet = React.useMemo(() => {
     if (!user || user.isAnonymous) return new Set<string>();
