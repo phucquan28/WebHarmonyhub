@@ -12,7 +12,7 @@ import { PlaylistCard } from './PlaylistCard';
 import Image from 'next/image';
 import { Card, CardContent } from './ui/card';
 import { usePlaylist } from '@/context/PlaylistContext';
-import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { useFirestore, useCollection, useMemoFirebase, useUser } from '@/firebase';
 import { collection, query, where } from 'firebase/firestore';
 import type { Artist, Playlist } from '@/lib/types';
 import { Skeleton } from './ui/skeleton';
@@ -23,13 +23,14 @@ type LibraryDialogProps = {
 };
 
 export function LibraryDialog({ open, onOpenChange }: LibraryDialogProps) {
+  const { user } = useUser();
   const { playlists, isLoading: playlistsLoading } = usePlaylist();
   const firestore = useFirestore();
 
-  const artistsQuery = useMemoFirebase(() => collection(firestore, 'artists'), [firestore]);
+  const artistsQuery = useMemoFirebase(() => user ? collection(firestore, 'artists') : null, [firestore, user]);
   const { data: artists, isLoading: artistsLoading } = useCollection<Artist>(artistsQuery);
 
-  const albumsQuery = useMemoFirebase(() => query(collection(firestore, 'playlists'), where('ownerId', '==', 'system')), [firestore]);
+  const albumsQuery = useMemoFirebase(() => user ? query(collection(firestore, 'playlists'), where('ownerId', '==', 'system')) : null, [firestore, user]);
   const { data: albums, isLoading: albumsLoading } = useCollection<Playlist>(albumsQuery);
 
   const userPlaylists = playlists?.filter(p => p.ownerId !== 'system') || [];
