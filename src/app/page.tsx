@@ -10,6 +10,9 @@ import { useFirestore } from '@/firebase';
 import { collection, query, where, orderBy, limit } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Loader2 } from 'lucide-react';
+import { getSongs } from '@/lib/data';
+import type { Song } from '@/lib/types';
+import { useState } from 'react';
 
 const genres = [
   { name: 'Country', coverUrl: 'https://picsum.photos/seed/genre1/300/300', hint: 'acoustic guitar' },
@@ -21,6 +24,8 @@ const genres = [
 
 export default function DashboardPage() {
   const firestore = useFirestore();
+  const [allSongs, setAllSongs] = useState<Song[]>([]);
+  const [songsLoading, setSongsLoading] = useState(true);
 
   const playlistsQuery = useMemoFirebase(
     () => query(collection(firestore, 'playlists'), where('ownerId', '==', 'system'), limit(5)),
@@ -28,13 +33,17 @@ export default function DashboardPage() {
   );
   const { data: playlists, isLoading: playlistsLoading } = useCollection(playlistsQuery);
   
-  const songsQuery = useMemoFirebase(
-      () => query(collection(firestore, 'songs'), orderBy('plays', 'desc'), limit(10)),
-      [firestore]
-  );
-  const { data: songs, isLoading: songsLoading } = useCollection(songsQuery);
+  useEffect(() => {
+    async function fetchSongs() {
+        setSongsLoading(true);
+        const songsFromDb = await getSongs(firestore);
+        setAllSongs(songsFromDb);
+        setSongsLoading(false);
+    }
+    fetchSongs();
+  }, [firestore]);
   
-  const trendingSongs = songs || [];
+  const trendingSongs = allSongs.sort((a, b) => b.plays - a.plays).slice(0, 10);
   const topTrendingSongs = trendingSongs.slice(0, 5);
 
   return (
@@ -97,7 +106,7 @@ export default function DashboardPage() {
 
       <div>
         <h2 className="font-headline text-xl sm:text-2xl font-semibold mb-4">Dành cho bạn</h2>
-        {songsLoading ? <Skeleton className="h-48 w-full" /> : <SongList songs={topTrendingSongs} />}
+        {songsLoading ? <Skeleton className="h-48 w-full" /> : <SongList songs={allSongs} />}
       </div>
     </div>
   );
