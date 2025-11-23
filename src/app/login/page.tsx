@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { Music2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -30,12 +31,21 @@ export default function LoginPage() {
   return (
     <>
       <div className="relative flex min-h-screen w-full flex-col items-center justify-center bg-background">
-        <div className="absolute inset-0 -z-10 h-full w-full bg-background bg-[radial-gradient(hsl(var(--primary))_1px,transparent_1px)] [background-size:16px_16px]"></div>
-        <div className="mb-8 flex items-center gap-2 text-foreground">
+        <Image
+            src="https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80"
+            alt="Background"
+            layout="fill"
+            objectFit="cover"
+            className="absolute inset-0 -z-20 h-full w-full"
+            data-ai-hint="concert background"
+        />
+        <div className="absolute inset-0 -z-10 h-full w-full bg-black/50 backdrop-blur-md"></div>
+        
+        <div className="z-10 mb-8 flex items-center gap-2 text-white">
           <Music2 className="h-8 w-8 text-primary" />
           <h1 className="font-headline text-4xl font-bold">HarmonyHub</h1>
         </div>
-        <Card className="w-full max-w-sm bg-card/60 backdrop-blur-xl border-white/10">
+        <Card className="z-10 w-full max-w-sm border-white/10 bg-card/60 backdrop-blur-xl">
           <CardHeader>
             <CardTitle className="font-headline text-2xl">Đăng nhập</CardTitle>
             <CardDescription>
