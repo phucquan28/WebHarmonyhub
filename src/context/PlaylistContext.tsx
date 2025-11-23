@@ -28,8 +28,8 @@ export const PlaylistProvider = ({ children }: { children: ReactNode }) => {
   const { data: playlists, isLoading } = useCollection<Playlist>(playlistsQuery);
   
   const systemPlaylistsQuery = useMemoFirebase(
-    () => query(collection(firestore, 'playlists'), where('ownerId', '==', 'system')),
-    [firestore]
+    () => user ? query(collection(firestore, 'playlists'), where('ownerId', '==', 'system')) : null,
+    [firestore, user]
   );
   
   const { data: systemPlaylists, isLoading: systemPlaylistsLoading } = useCollection<Playlist>(systemPlaylistsQuery);

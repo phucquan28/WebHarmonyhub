@@ -32,14 +32,14 @@ export default function DashboardPage() {
   }, [user, isUserLoading, router]);
 
   const playlistsQuery = useMemoFirebase(
-    () => query(collection(firestore, 'playlists'), where('ownerId', '==', 'system'), limit(5)),
-    [firestore]
+    () => (user ? query(collection(firestore, 'playlists'), where('ownerId', '==', 'system'), limit(5)) : null),
+    [firestore, user]
   );
   const { data: playlists, isLoading: playlistsLoading } = useCollection(playlistsQuery);
   
   const songsQuery = useMemoFirebase(
-      () => query(collection(firestore, 'songs'), orderBy('plays', 'desc'), limit(10)),
-      [firestore]
+      () => (user ? query(collection(firestore, 'songs'), orderBy('plays', 'desc'), limit(10)) : null),
+      [firestore, user]
   );
   const { data: songs, isLoading: songsLoading } = useCollection(songsQuery);
   

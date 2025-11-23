@@ -90,8 +90,8 @@ export function AppSidebar() {
 
   // Fetch system playlists
   const systemPlaylistsQuery = useMemoFirebase(() => 
-    query(collection(firestore, 'playlists'), where('ownerId', '==', 'system'), limit(10)),
-    [firestore]
+    user ? query(collection(firestore, 'playlists'), where('ownerId', '==', 'system'), limit(10)) : null,
+    [firestore, user]
   );
   const { data: systemPlaylists, isLoading: systemPlaylistsLoading } = useCollection<Playlist>(systemPlaylistsQuery);
 
