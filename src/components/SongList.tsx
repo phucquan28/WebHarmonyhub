@@ -1,6 +1,6 @@
 'use client';
 
-import { Clock, Music2, Play, Headphones, Heart, LogIn } from 'lucide-react';
+import { Clock, Play, Headphones, Heart } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import type { Song } from '@/lib/types';
 import { usePlayer } from '@/context/PlayerContext';
@@ -17,6 +17,16 @@ import { useToast } from '@/hooks/use-toast';
 type SongListProps = {
   songs: Song[];
 };
+
+const AnimatedEq = () => (
+    <div className="flex w-full items-end gap-px h-full">
+        <span className="eq-bar" style={{ animationDelay: '0.1s' }}></span>
+        <span className="eq-bar" style={{ animationDelay: '0.2s' }}></span>
+        <span className="eq-bar" style={{ animationDelay: '0.3s' }}></span>
+        <span className="eq-bar" style={{ animationDelay: '0.4s' }}></span>
+    </div>
+);
+
 
 export function SongList({ songs }: SongListProps) {
   const { playSong, currentSong } = usePlayer();
@@ -109,7 +119,9 @@ export function SongList({ songs }: SongListProps) {
                     {index + 1}
                   </span>
                   {isActive ? (
-                    <Music2 className="h-4 w-4 text-primary animate-pulse" />
+                    <div className="h-4 w-4">
+                      <AnimatedEq />
+                    </div>
                   ) : (
                     <Play className="absolute h-4 w-4 text-foreground opacity-0 transition-opacity group-hover:opacity-100" />
                   )}

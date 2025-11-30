@@ -94,6 +94,23 @@
       transform: rotate(360deg);
     }
   }
+  @keyframes level-up {
+    0% {
+      transform: scaleY(0.1);
+    }
+    25% {
+      transform: scaleY(0.7);
+    }
+    50% {
+      transform: scaleY(0.4);
+    }
+    75% {
+      transform: scaleY(0.9);
+    }
+    100% {
+      transform: scaleY(0.1);
+    }
+  }
 }
 
 @layer components {
@@ -128,5 +145,10 @@
       transparent 30%
     );
     animation: aurora-spin 4s linear infinite;
+  }
+
+  .eq-bar {
+    @apply w-0.5 h-full bg-primary origin-bottom;
+    animation: level-up 1.2s ease-in-out infinite;
   }
 }
