@@ -13,6 +13,7 @@ import { useState } from 'react';
 import { AuthDialog } from './AuthDialog';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
+import { motion } from 'framer-motion';
 
 type SongListProps = {
   songs: Song[];
@@ -82,6 +83,24 @@ export function SongList({ songs }: SongListProps) {
     return <div className="text-center text-muted-foreground py-8">Không có bài hát nào để hiển thị.</div>
   }
 
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.05,
+      },
+    },
+  };
+
+  const itemVariants = {
+    hidden: { y: 20, opacity: 0 },
+    visible: {
+      y: 0,
+      opacity: 1,
+    },
+  };
+
   return (
     <>
     <AuthDialog open={isAuthDialogOpen} onOpenChange={setAuthDialogOpen} onAuthSuccess={handleAuthSuccess} />
@@ -97,16 +116,22 @@ export function SongList({ songs }: SongListProps) {
           </TableHead>
         </TableRow>
       </TableHeader>
-      <TableBody>
+      <motion.tbody
+        variants={containerVariants}
+        initial="hidden"
+        animate="visible"
+      >
         {songs.map((song, index) => {
           const isActive = currentSong?.id === song.id;
           const isLiked = likedSongs?.has(song.id);
           return (
-            <TableRow
+            <motion.tr
               key={song.id}
               className="group cursor-pointer"
               onClick={() => playSong(song, songs)}
               data-state={isActive ? 'selected' : undefined}
+              variants={itemVariants}
+              as={TableRow}
             >
               <TableCell className="font-medium">
                 <div className="relative flex h-5 w-5 items-center justify-center">
@@ -165,10 +190,10 @@ export function SongList({ songs }: SongListProps) {
                   <span>{formatDuration(song.duration)}</span>
                 </div>
               </TableCell>
-            </TableRow>
+            </motion.tr>
           );
         })}
-      </TableBody>
+      </motion.tbody>
     </Table>
     </>
   );
