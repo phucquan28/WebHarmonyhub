@@ -63,6 +63,7 @@ import { useAuth, useUser } from '@/firebase';
 import { signOut } from 'firebase/auth';
 import { AuthDialog } from './AuthDialog';
 import { Skeleton } from './ui/skeleton';
+import { ScrollArea } from './ui/scroll-area';
 
 type Notification = {
   title: string;
@@ -88,8 +89,6 @@ export function Header() {
 
   const [placeholder, setPlaceholder] = useState('Bạn muốn nghe gì?');
 
-  const [selectedNotification, setSelectedNotification] = useState<Notification | null>(null);
-
   const notifications: Notification[] = [
     {
       title: 'Playlist mới dành cho bạn',
@@ -102,6 +101,14 @@ export function Header() {
     {
         title: 'Chào mừng đến với HarmonyHub!',
         description: 'Khám phá các tính năng và bắt đầu nghe nhạc.',
+    },
+    {
+        title: 'Cập nhật hệ thống',
+        description: 'Chúng tôi đã cải thiện đề xuất bài hát cho bạn.',
+    },
+    {
+        title: 'Bạn có một người theo dõi mới',
+        description: 'Alex đã bắt đầu theo dõi danh sách phát của bạn.',
     }
   ];
 
@@ -285,31 +292,11 @@ export function Header() {
         </div>
 
         <div className="flex items-center justify-end gap-1 sm:gap-2">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="relative">
-                  <Bell className="h-5 w-5" />
-                  <span className="absolute top-2 right-2.5 block h-2 w-2 rounded-full bg-primary" />
-                  <span className="sr-only">Thông báo</span>
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-80">
-                <DropdownMenuLabel>Thông báo</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                {notifications.slice(0, 2).map((notification, index) => (
-                  <DropdownMenuItem key={index} onSelect={() => setSelectedNotification(notification)}>
-                    <div className="flex flex-col">
-                      <p className="font-medium">{notification.title}</p>
-                      <p className="text-xs text-muted-foreground">{notification.description}</p>
-                    </div>
-                  </DropdownMenuItem>
-                ))}
-                <DropdownMenuSeparator />
-                <DropdownMenuItem className="justify-center text-sm text-muted-foreground" onSelect={() => setAllNotificationsOpen(true)}>
-                  Xem tất cả
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <Button variant="ghost" size="icon" className="relative" onClick={() => setAllNotificationsOpen(true)}>
+              <Bell className="h-5 w-5" />
+              <span className="absolute top-2 right-2.5 block h-2 w-2 rounded-full bg-primary" />
+              <span className="sr-only">Thông báo</span>
+            </Button>
 
           {renderUserMenu()}
         </div>
@@ -320,21 +307,23 @@ export function Header() {
       <SearchDialog open={isSearchOpen} onOpenChange={setSearchOpen} />
 
       <Dialog open={isAllNotificationsOpen} onOpenChange={setAllNotificationsOpen}>
-        <DialogContent>
+        <DialogContent className="max-w-md h-[70vh] flex flex-col">
           <DialogHeader>
             <DialogTitle>Tất cả thông báo</DialogTitle>
             <DialogDescription>
               Đây là danh sách tất cả các thông báo của bạn.
             </DialogDescription>
           </DialogHeader>
-          <div className="py-4 space-y-4">
-             {notifications.map((notification, index) => (
-                <div key={index} className="flex flex-col p-2 border-b">
-                    <p className="font-medium">{notification.title}</p>
-                    <p className="text-sm text-muted-foreground">{notification.description}</p>
-                </div>
-             ))}
-          </div>
+          <ScrollArea className="flex-1 -mx-6">
+            <div className="px-6 space-y-2">
+              {notifications.map((notification, index) => (
+                  <div key={index} className="flex flex-col p-3 border-b rounded-md hover:bg-muted">
+                      <p className="font-medium">{notification.title}</p>
+                      <p className="text-sm text-muted-foreground">{notification.description}</p>
+                  </div>
+              ))}
+            </div>
+          </ScrollArea>
           <DialogFooter>
             <DialogClose asChild>
               <Button type="button">Đóng</Button>
@@ -343,22 +332,6 @@ export function Header() {
         </DialogContent>
       </Dialog>
       
-      <Dialog open={!!selectedNotification} onOpenChange={() => setSelectedNotification(null)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{selectedNotification?.title}</DialogTitle>
-            <DialogDescription>
-              {selectedNotification?.description}
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <DialogClose asChild>
-              <Button type="button">Đóng</Button>
-            </DialogClose>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
       <Dialog open={isUpgradeProOpen} onOpenChange={setUpgradeProOpen}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
@@ -467,5 +440,3 @@ export function Header() {
     </>
   );
 }
-
-    
