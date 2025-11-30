@@ -18,7 +18,7 @@ const buttonVariants = cva(
           "bg-secondary text-secondary-foreground hover:bg-secondary/80",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
-        "draw-border": "border-0 bg-transparent text-foreground hover:text-primary btn-draw-border",
+        "draw-border": "bg-transparent text-foreground btn-draw-border",
         "aurora-border":
           "bg-background text-foreground btn-aurora-border border-0",
       },

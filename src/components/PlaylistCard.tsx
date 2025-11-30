@@ -10,6 +10,7 @@ import { usePlayer } from '@/context/PlayerContext';
 import { useFirestore } from '@/firebase';
 import { getSongsByIds } from '@/lib/data';
 import { useToast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
 
 type PlaylistCardProps = {
   playlist: Playlist;
@@ -49,7 +50,7 @@ export function PlaylistCard({ playlist }: PlaylistCardProps) {
 
   return (
     <Link href={playlistLink} className="group block">
-      <Card className="overflow-hidden transition-all duration-300 hover:bg-secondary hover:shadow-md">
+      <Card className={cn("overflow-hidden transition-all duration-300 hover:bg-secondary hover:shadow-md card-glow-border")}>
         <CardContent className="p-4">
           <div className="relative">
             <Image

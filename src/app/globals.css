@@ -98,29 +98,7 @@
 
 @layer components {
   .btn-draw-border {
-    @apply relative overflow-hidden transition-colors duration-300;
-  }
-  .btn-draw-border::before,
-  .btn-draw-border::after {
-    content: '';
-    @apply absolute box-border transition-all duration-300 ease-in-out;
-    border: 2px solid transparent;
-  }
-  .btn-draw-border::before {
-    @apply -left-full top-0 h-full w-full;
-    border-right: 2px solid hsl(var(--primary));
-    border-left: 2px solid hsl(var(--primary));
-  }
-  .btn-draw-border::after {
-    @apply -top-full left-0 h-full w-full;
-    border-top: 2px solid hsl(var(--primary));
-    border-bottom: 2px solid hsl(var(--primary));
-  }
-  .btn-draw-border:hover::before {
-    @apply left-0;
-  }
-  .btn-draw-border:hover::after {
-    @apply top-0;
+    @apply relative overflow-hidden border-2 border-primary text-primary transition-all duration-300 before:absolute before:bottom-0 before:left-0 before:top-0 before:z-0 before:h-full before:w-0 before:bg-primary before:transition-all before:duration-300 hover:text-primary-foreground hover:before:w-full;
   }
 
   .btn-aurora-border {
@@ -128,11 +106,25 @@
   }
   .btn-aurora-border::before {
     content: '';
-    @apply absolute -left-1/2 -top-1/2 z-[-1] h-[200%] w-[200%];
+    @apply absolute -left-1/2 -top-1/2 z-[-1] h-[200%] w-[200%] bg-gradient-to-r from-primary/50 via-accent/50 to-primary/50;
     background-image: conic-gradient(
       transparent,
       hsl(var(--primary) / 0.8),
       hsl(var(--accent) / 0.8),
+      transparent 30%
+    );
+    animation: aurora-spin 4s linear infinite;
+  }
+  .card-glow-border {
+    @apply relative overflow-hidden rounded-lg;
+    -webkit-mask-image: -webkit-radial-gradient(white, black);
+  }
+  .card-glow-border:hover::before {
+    content: '';
+    @apply absolute -left-1/2 -top-1/2 z-[-1] h-[200%] w-[200%];
+    background-image: conic-gradient(
+      transparent,
+      hsl(var(--primary) / 0.4),
       transparent 30%
     );
     animation: aurora-spin 4s linear infinite;

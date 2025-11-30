@@ -13,6 +13,7 @@ import { Loader2 } from 'lucide-react';
 import { getSongs } from '@/lib/data';
 import type { Song } from '@/lib/types';
 import { useState } from 'react';
+import { cn } from '@/lib/utils';
 
 const genres = [
   { name: 'Country', coverUrl: 'https://picsum.photos/seed/genre1/300/300', hint: 'acoustic guitar' },
@@ -43,8 +44,7 @@ export default function DashboardPage() {
     fetchSongs();
   }, [firestore]);
   
-  const trendingSongs = allSongs.sort((a, b) => b.plays - a.plays).slice(0, 10);
-  const topTrendingSongs = trendingSongs.slice(0, 5);
+  const trendingSongs = allSongs.sort((a, b) => b.plays - a.plays);
 
   return (
     <div className="p-4 sm:p-6 space-y-8">
@@ -87,7 +87,7 @@ export default function DashboardPage() {
         <h2 className="font-headline text-xl sm:text-2xl font-semibold mb-4">Thể loại thịnh hành</h2>
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
           {genres.map((genre) => (
-            <Card key={genre.name} className="group overflow-hidden transition-all duration-300 hover:bg-secondary hover:shadow-md cursor-pointer">
+            <Card key={genre.name} className={cn("group overflow-hidden transition-all duration-300 hover:bg-secondary hover:shadow-md cursor-pointer card-glow-border")}>
               <CardContent className="p-0">
                 <Image
                   src={genre.coverUrl}
