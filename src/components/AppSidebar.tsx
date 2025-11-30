@@ -15,7 +15,7 @@ import {
   SidebarSeparator,
   SidebarMenuAction,
 } from '@/components/ui/sidebar';
-import { Home, Library, Plus, Music2, Heart, MoreHorizontal, Edit, Trash2, Loader2, LogIn } from 'lucide-react';
+import { Home, Library, Plus, Music2, Heart, MoreHorizontal, Edit, Trash2, Loader2, LogIn, Sparkles } from 'lucide-react';
 import Link from 'next/link';
 import { LibraryDialog } from './LibraryDialog';
 import {
@@ -61,6 +61,7 @@ import { collection, query, where, orderBy, limit, doc } from 'firebase/firestor
 import { addDocumentNonBlocking, updateDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase';
 import { Skeleton } from './ui/skeleton';
 import { AuthDialog } from './AuthDialog';
+import { generatePlaylistDescription } from '@/ai/flows/generate-playlist-description';
 
 export function AppSidebar() {
   const { user, isUserLoading } = useUser();
@@ -74,6 +75,12 @@ export function AppSidebar() {
   const [isLikedSongsOpen, setLikedSongsOpen] = useState(false);
   const [selectedSongs, setSelectedSongs] = useState<Set<string>>(new Set());
   const [isAuthDialogOpen, setAuthDialogOpen] = useState(false);
+  
+  const [createPlaylistName, setCreatePlaylistName] = useState('');
+  const [createPlaylistDescription, setCreatePlaylistDescription] = useState('');
+  const [editPlaylistName, setEditPlaylistName] = useState('');
+  const [editPlaylistDescription, setEditPlaylistDescription] = useState('');
+  const [isGenerating, setIsGenerating] = useState(false);
   
   const { toast } = useToast();
   
@@ -97,6 +104,32 @@ export function AppSidebar() {
   );
   const { data: systemPlaylists, isLoading: systemPlaylistsLoading } = useCollection<Playlist>(systemPlaylistsQuery);
 
+  const handleGenerateDescription = async (playlistName: string, setDescription: (desc: string) => void) => {
+    if (!playlistName) {
+      toast({
+        variant: 'destructive',
+        title: 'Tên danh sách phát trống',
+        description: 'Vui lòng nhập tên danh sách phát trước khi tạo mô tả.',
+      });
+      return;
+    }
+    setIsGenerating(true);
+    try {
+      const result = await generatePlaylistDescription({ playlistName });
+      setDescription(result.description);
+    } catch (error) {
+      console.error("Failed to generate description:", error);
+      toast({
+        variant: 'destructive',
+        title: 'Lỗi tạo mô tả',
+        description: 'Không thể tạo mô tả bằng AI lúc này.',
+      });
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+
   const handleCreatePlaylist = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!user || user.isAnonymous) {
@@ -104,11 +137,7 @@ export function AppSidebar() {
         return;
     };
 
-    const formData = new FormData(event.currentTarget);
-    const playlistName = formData.get('playlistName') as string;
-    const playlistDescription = formData.get('playlistDescription') as string;
-
-    if (!playlistName) {
+    if (!createPlaylistName) {
       toast({
         variant: 'destructive',
         title: 'Tên danh sách phát là bắt buộc',
@@ -118,10 +147,10 @@ export function AppSidebar() {
     }
     
     const newPlaylistData = {
-      name: playlistName,
-      description: playlistDescription,
+      name: createPlaylistName,
+      description: createPlaylistDescription,
       ownerId: user.uid,
-      coverUrl: `https://picsum.photos/seed/${playlistName.replace(/\s+/g, '-')}-${Date.now()}/300/300`,
+      coverUrl: `https://picsum.photos/seed/${createPlaylistName.replace(/\s+/g, '-')}-${Date.now()}/300/300`,
       songs: Array.from(selectedSongs),
       color: '#7f8c8d',
       createdAt: new Date().toISOString(),
@@ -131,21 +160,19 @@ export function AppSidebar() {
     
     toast({
       title: 'Đã tạo danh sách phát',
-      description: `Danh sách phát "${playlistName}" đã được tạo thành công với ${selectedSongs.size} bài hát.`,
+      description: `Danh sách phát "${createPlaylistName}" đã được tạo thành công với ${selectedSongs.size} bài hát.`,
     });
     setCreatePlaylistOpen(false);
     setSelectedSongs(new Set());
+    setCreatePlaylistName('');
+    setCreatePlaylistDescription('');
   };
 
   const handleEditPlaylist = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!playlistToEdit || !user || user.isAnonymous) return;
 
-    const formData = new FormData(event.currentTarget);
-    const playlistName = formData.get('playlistName') as string;
-    const playlistDescription = formData.get('playlistDescription') as string;
-
-    if (!playlistName) {
+    if (!editPlaylistName) {
       toast({
         variant: 'destructive',
         title: 'Tên danh sách phát là bắt buộc',
@@ -155,8 +182,8 @@ export function AppSidebar() {
     }
 
     const updatedPlaylistData = {
-      name: playlistName,
-      description: playlistDescription,
+      name: editPlaylistName,
+      description: editPlaylistDescription,
       songs: Array.from(selectedSongs),
     };
     
@@ -165,7 +192,7 @@ export function AppSidebar() {
     
     toast({
       title: 'Đã cập nhật danh sách phát',
-      description: `Danh sách phát "${playlistName}" đã được cập nhật.`,
+      description: `Danh sách phát "${editPlaylistName}" đã được cập nhật.`,
     });
     setEditPlaylistOpen(false);
     setPlaylistToEdit(null);
@@ -186,6 +213,8 @@ export function AppSidebar() {
 
   const openEditDialog = (playlist: Playlist) => {
     setPlaylistToEdit(playlist);
+    setEditPlaylistName(playlist.name);
+    setEditPlaylistDescription(playlist.description);
     setSelectedSongs(new Set(playlist.songs));
     setEditPlaylistOpen(true);
   };
@@ -360,7 +389,13 @@ export function AppSidebar() {
       {user && <LibraryDialog open={isLibraryOpen} onOpenChange={setLibraryOpen} />}
 
       {/* Create Playlist Dialog */}
-      <Dialog open={isCreatePlaylistOpen} onOpenChange={setCreatePlaylistOpen}>
+      <Dialog open={isCreatePlaylistOpen} onOpenChange={(isOpen) => {
+        if (!isOpen) {
+          setCreatePlaylistName('');
+          setCreatePlaylistDescription('');
+        }
+        setCreatePlaylistOpen(isOpen);
+      }}>
         <DialogContent className="sm:max-w-xl h-[90vh] flex flex-col">
           <DialogHeader>
             <DialogTitle>Tạo danh sách phát mới</DialogTitle>
@@ -377,14 +412,30 @@ export function AppSidebar() {
                   name="playlistName"
                   placeholder="Danh sách phát tuyệt vời của tôi"
                   required
+                  value={createPlaylistName}
+                  onChange={(e) => setCreatePlaylistName(e.target.value)}
                 />
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="create-playlistDescription">Mô tả</Label>
+                <div className="flex justify-between items-center">
+                  <Label htmlFor="create-playlistDescription">Mô tả</Label>
+                  <Button 
+                    type="button" 
+                    variant="ghost" 
+                    size="sm"
+                    onClick={() => handleGenerateDescription(createPlaylistName, setCreatePlaylistDescription)}
+                    disabled={isGenerating}
+                  >
+                    {isGenerating ? <Loader2 className="h-4 w-4 animate-spin mr-2"/> : <Sparkles className="h-4 w-4 mr-2" />}
+                    Tạo bằng AI
+                  </Button>
+                </div>
                 <Textarea
                   id="create-playlistDescription"
                   name="playlistDescription"
                   placeholder="Mô tả ngắn gọn về danh sách phát này..."
+                  value={createPlaylistDescription}
+                  onChange={(e) => setCreatePlaylistDescription(e.target.value)}
                 />
               </div>
             </div>
@@ -441,7 +492,10 @@ export function AppSidebar() {
       </Dialog>
       
       {/* Edit Playlist Dialog */}
-      <Dialog open={isEditPlaylistOpen} onOpenChange={setEditPlaylistOpen}>
+      <Dialog open={isEditPlaylistOpen} onOpenChange={(isOpen) => {
+        if (!isOpen) setPlaylistToEdit(null);
+        setEditPlaylistOpen(isOpen);
+      }}>
         <DialogContent className="sm:max-w-xl h-[90vh] flex flex-col">
           <DialogHeader>
             <DialogTitle>Sửa danh sách phát</DialogTitle>
@@ -457,16 +511,30 @@ export function AppSidebar() {
                   <Input
                     id="edit-playlistName"
                     name="playlistName"
-                    defaultValue={playlistToEdit.name}
+                    value={editPlaylistName}
+                    onChange={(e) => setEditPlaylistName(e.target.value)}
                     required
                   />
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="edit-playlistDescription">Mô tả</Label>
+                  <div className="flex justify-between items-center">
+                    <Label htmlFor="edit-playlistDescription">Mô tả</Label>
+                     <Button 
+                        type="button" 
+                        variant="ghost" 
+                        size="sm"
+                        onClick={() => handleGenerateDescription(editPlaylistName, setEditPlaylistDescription)}
+                        disabled={isGenerating}
+                      >
+                        {isGenerating ? <Loader2 className="h-4 w-4 animate-spin mr-2"/> : <Sparkles className="h-4 w-4 mr-2" />}
+                        Tạo bằng AI
+                      </Button>
+                  </div>
                   <Textarea
                     id="edit-playlistDescription"
                     name="playlistDescription"
-                    defaultValue={playlistToEdit.description}
+                    value={editPlaylistDescription}
+                    onChange={(e) => setEditPlaylistDescription(e.target.value)}
                     placeholder="Mô tả ngắn gọn về danh sách phát này..."
                   />
                 </div>
@@ -540,3 +608,5 @@ export function AppSidebar() {
     </>
   );
 }
+
+    
