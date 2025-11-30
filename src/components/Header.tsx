@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -63,6 +64,11 @@ import { signOut } from 'firebase/auth';
 import { AuthDialog } from './AuthDialog';
 import { Skeleton } from './ui/skeleton';
 
+type Notification = {
+  title: string;
+  description: string;
+};
+
 export function Header() {
   const { toggleSidebar } = useSidebar();
   const { user, isUserLoading } = useUser();
@@ -81,6 +87,23 @@ export function Header() {
   const router = useRouter();
 
   const [placeholder, setPlaceholder] = useState('Bạn muốn nghe gì?');
+
+  const [selectedNotification, setSelectedNotification] = useState<Notification | null>(null);
+
+  const notifications: Notification[] = [
+    {
+      title: 'Playlist mới dành cho bạn',
+      description: '"Indie Chill" đã được tạo dựa trên sở thích của bạn.',
+    },
+    {
+      title: 'Phát hành mới từ Nova',
+      description: 'Album "Điện Tử" hiện đã có mặt.',
+    },
+    {
+        title: 'Chào mừng đến với HarmonyHub!',
+        description: 'Khám phá các tính năng và bắt đầu nghe nhạc.',
+    }
+  ];
 
   useEffect(() => {
     let timeoutId: NodeJS.Timeout;
@@ -273,18 +296,14 @@ export function Header() {
               <DropdownMenuContent align="end" className="w-80">
                 <DropdownMenuLabel>Thông báo</DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem>
-                  <div className="flex flex-col">
-                    <p className="font-medium">Playlist mới dành cho bạn</p>
-                    <p className="text-xs text-muted-foreground">"Indie Chill" đã được tạo dựa trên sở thích của bạn.</p>
-                  </div>
-                </DropdownMenuItem>
-                <DropdownMenuItem>
-                <div className="flex flex-col">
-                    <p className="font-medium">Phát hành mới từ Nova</p>
-                    <p className="text-xs text-muted-foreground">Album "Điện Tử" hiện đã có mặt.</p>
-                  </div>
-                </DropdownMenuItem>
+                {notifications.slice(0, 2).map((notification, index) => (
+                  <DropdownMenuItem key={index} onSelect={() => setSelectedNotification(notification)}>
+                    <div className="flex flex-col">
+                      <p className="font-medium">{notification.title}</p>
+                      <p className="text-xs text-muted-foreground">{notification.description}</p>
+                    </div>
+                  </DropdownMenuItem>
+                ))}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem className="justify-center text-sm text-muted-foreground" onSelect={() => setAllNotificationsOpen(true)}>
                   Xem tất cả
@@ -309,18 +328,12 @@ export function Header() {
             </DialogDescription>
           </DialogHeader>
           <div className="py-4 space-y-4">
-            <div className="flex flex-col p-2 border-b">
-              <p className="font-medium">Playlist mới dành cho bạn</p>
-              <p className="text-sm text-muted-foreground">"Indie Chill" đã được tạo dựa trên sở thích của bạn.</p>
-            </div>
-            <div className="flex flex-col p-2 border-b">
-              <p className="font-medium">Phát hành mới từ Nova</p>
-              <p className="text-sm text-muted-foreground">Album "Điện Tử" hiện đã có mặt.</p>
-            </div>
-             <div className="flex flex-col p-2 border-b">
-              <p className="font-medium">Chào mừng đến với HarmonyHub!</p>
-              <p className="text-sm text-muted-foreground">Khám phá các tính năng và bắt đầu nghe nhạc.</p>
-            </div>
+             {notifications.map((notification, index) => (
+                <div key={index} className="flex flex-col p-2 border-b">
+                    <p className="font-medium">{notification.title}</p>
+                    <p className="text-sm text-muted-foreground">{notification.description}</p>
+                </div>
+             ))}
           </div>
           <DialogFooter>
             <DialogClose asChild>
@@ -329,6 +342,23 @@ export function Header() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      
+      <Dialog open={!!selectedNotification} onOpenChange={() => setSelectedNotification(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{selectedNotification?.title}</DialogTitle>
+            <DialogDescription>
+              {selectedNotification?.description}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button type="button">Đóng</Button>
+            </DialogClose>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       <Dialog open={isUpgradeProOpen} onOpenChange={setUpgradeProOpen}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
@@ -437,3 +467,5 @@ export function Header() {
     </>
   );
 }
+
+    
