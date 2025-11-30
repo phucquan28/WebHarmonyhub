@@ -13,6 +13,7 @@ import {
   Volume1,
   VolumeX,
   Heart,
+  Sparkles,
 } from 'lucide-react';
 import { usePlayer } from '@/context/PlayerContext';
 import { Slider } from '@/components/ui/slider';
@@ -23,6 +24,12 @@ import { AuthDialog } from './AuthDialog';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import { useUser } from '@/firebase';
+import { SuggestedSongsDialog } from './SuggestedSongsDialog';
+import type { Song } from '@/lib/types';
+import {
+  suggestSimilarSongs,
+  type SuggestSimilarSongsOutput,
+} from '@/ai/flows/suggest-similar-songs';
 
 export function Player() {
   const { user, isUserLoading } = useUser();
@@ -33,6 +40,9 @@ export function Player() {
   const [duration, setDuration] = useState(0);
   const { likedSongs, toggleLike, isLoading: isLikedSongsLoading } = useLikedSongs();
   const [isAuthDialogOpen, setAuthDialogOpen] = useState(false);
+  const [isSuggestionsOpen, setSuggestionsOpen] = useState(false);
+  const [suggestions, setSuggestions] = useState<SuggestSimilarSongsOutput['suggestions']>([]);
+  const [isGeneratingSuggestions, setIsGeneratingSuggestions] = useState(false);
   const { toast } = useToast();
   const router = useRouter();
 
@@ -106,6 +116,32 @@ export function Player() {
     setVolume(value[0] / 100);
   };
 
+  const handleGetSuggestions = async () => {
+    if (!currentSong) return;
+
+    setIsGeneratingSuggestions(true);
+    setSuggestionsOpen(true);
+    try {
+      const result = await suggestSimilarSongs({
+        title: currentSong.title,
+        artist: currentSong.artist,
+        genre: currentSong.genre,
+        lyrics: currentSong.lyrics || '',
+      });
+      setSuggestions(result.suggestions);
+    } catch (error) {
+      console.error('Error getting song suggestions:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Lỗi',
+        description: 'Không thể tải gợi ý bài hát lúc này.',
+      });
+      setSuggestionsOpen(false);
+    } finally {
+      setIsGeneratingSuggestions(false);
+    }
+  };
+
   const formatTime = (time: number) => {
     if (isNaN(time)) return '0:00';
     const minutes = Math.floor(time / 60);
@@ -128,6 +164,15 @@ export function Player() {
   return (
     <>
       <AuthDialog open={isAuthDialogOpen} onOpenChange={setAuthDialogOpen} onAuthSuccess={handleAuthSuccess} />
+      {currentSong && (
+        <SuggestedSongsDialog
+          open={isSuggestionsOpen}
+          onOpenChange={setSuggestionsOpen}
+          suggestions={suggestions}
+          isLoading={isGeneratingSuggestions}
+          currentSong={currentSong}
+        />
+      )}
       <div
         className={cn(
           'fixed bottom-0 left-0 right-0 z-50 h-24 border-t bg-background/80 p-2 sm:p-4 backdrop-blur-md transition-transform duration-500',
@@ -181,6 +226,9 @@ export function Player() {
           </div>
 
           <div className="flex items-center justify-end gap-2">
+            <Button variant="ghost" size="icon" onClick={handleGetSuggestions} title="Gợi ý bài hát tương tự">
+              <Sparkles className="h-5 w-5 text-muted-foreground hover:text-primary" />
+            </Button>
             <Button variant="ghost" size="icon" onClick={(e) => handleToggleLike(currentSong.id, e)} disabled={isLikedSongsLoading}>
                 <Heart
                   className={cn(
